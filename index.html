@@ -2549,28 +2549,60 @@
             <label class="field-label" for="bgSelect"><span>Background</span></label>
             <select class="select" id="bgSelect">
               <option value="random">Random Every Race</option>
-              <option value="evergreen" selected>Missing Piece Evergreen</option>
-              <option value="magma">Magma Canyon</option>
-              <option value="studio">Frosted Glass Studio</option>
-              <option value="synthwave">Synthwave Grid</option>
-              <option value="space">Deep Space Nebula</option>
-              <option value="blueprint">Architectural Blueprint</option>
-              <option value="sunset">Sunset Canyon</option>
-              <option value="forest">Forest Canopy</option>
+              <optgroup label="Classic &amp; Brand">
+                <option value="evergreen" selected>Missing Piece Evergreen</option>
+                <option value="magma">Magma Canyon</option>
+                <option value="studio">Frosted Glass Studio</option>
+                <option value="synthwave">Synthwave Grid</option>
+                <option value="space">Deep Space Nebula</option>
+                <option value="blueprint">Architectural Blueprint</option>
+                <option value="sunset">Sunset Canyon</option>
+                <option value="forest">Forest Canopy</option>
+              </optgroup>
+              <optgroup label="Extreme Arenas">
+                <option value="toxic_reactor">Radioactive Reactor</option>
+                <option value="hyper_warp">Hyperspace Warp</option>
+                <option value="crimson_matrix">Crimson Laser Grid</option>
+                <option value="prism_strobe">Prism Rave Arena</option>
+                <option value="cryo_storm">Cryo Glitch Storm</option>
+                <option value="supernova">Supernova Core</option>
+              </optgroup>
             </select>
           </div>
           <div class="field">
             <label class="field-label" for="paletteSelect"><span>Colour Palette</span></label>
             <select class="select" id="paletteSelect">
               <option value="random">Random Every Race</option>
-              <option value="mp_emerald" selected>Missing Piece Emerald</option>
-              <option value="volcano">Volcano Ember</option>
-              <option value="wood">Classic Wood &amp; Brass</option>
-              <option value="cyberpunk">Cyberpunk Neon</option>
-              <option value="pastel">Pastel Candy</option>
-              <option value="luxury">Golden Luxury</option>
-              <option value="ocean">Ocean Abyss</option>
+              <optgroup label="Classic &amp; Brand">
+                <option value="mp_emerald" selected>Missing Piece Emerald</option>
+                <option value="volcano">Volcano Ember</option>
+                <option value="wood">Classic Wood &amp; Brass</option>
+                <option value="cyberpunk">Cyberpunk Neon</option>
+                <option value="pastel">Pastel Candy</option>
+                <option value="luxury">Golden Luxury</option>
+                <option value="ocean">Ocean Abyss</option>
+              </optgroup>
+              <optgroup label="Extreme Palettes">
+                <option value="acid_toxic">Radioactive Acid</option>
+                <option value="hyper_plasma">Hyper Plasma UV</option>
+                <option value="crimson_overdrive">Crimson Overdrive</option>
+                <option value="solar_supernova">Solar Supernova</option>
+                <option value="cryo_glitch">Cryo Glitch</option>
+                <option value="prism_rave">Prism Rave (Live RGB)</option>
+                <option value="void_amethyst">Void Amethyst</option>
+              </optgroup>
             </select>
+          </div>
+          <div class="field">
+            <div class="field-label">
+              <span>Special Effects</span>
+              <span class="mono-val" id="fxModeMeta">Extreme</span>
+            </div>
+            <div class="segmented cols-3" role="group" aria-label="Special effects intensity">
+              <button type="button" class="seg-btn subtle" id="fxBtnNormal" data-fx="normal">Normal</button>
+              <button type="button" class="seg-btn subtle active" id="fxBtnExtreme" data-fx="extreme">Extreme</button>
+              <button type="button" class="seg-btn subtle" id="fxBtnOverdrive" data-fx="overdrive">Overdrive</button>
+            </div>
           </div>
           <div class="swatch-bar" id="swatchBar" aria-hidden="true"></div>
           <div class="site-sync-box" aria-label="Missing Piece main site design sync">
@@ -2630,6 +2662,8 @@
               <button type="button" class="btn compact" id="simShieldBtn">Aegis Shield</button>
               <button type="button" class="btn compact" id="simChaosBtn">Chaos Surge</button>
               <button type="button" class="btn compact" id="simShakeBtn">Shake Track</button>
+              <button type="button" class="btn compact" id="simStormBtn">Lightning Storm</button>
+              <button type="button" class="btn compact" id="simOverdriveBtn">Prism Overdrive</button>
             </div>
           </div>
           <div class="field">
@@ -2660,8 +2694,8 @@
             <button type="button" class="btn compact" id="simJoinBtn" style="width:100%;">Simulate Viewer Chat (Enter Race)</button>
           </div>
           <div class="api-note">
-            Any chat enters the race · Commands: !boost, !shield, !chaos, !gift galaxy, !skin gold<br />
-            Hook: window.onTikTokEvent('chat'|'boost'|'shield'|'chaos'|'gift'|'skin'|'join'|'shake', data)
+            Any chat enters the race · Commands: !boost, !shield, !chaos, !storm, !overdrive, !gift galaxy<br />
+            Hook: window.onTikTokEvent('chat'|'boost'|'shield'|'chaos'|'storm'|'overdrive'|'gift'|'skin'|'join'|'shake', data)
           </div>
         </section>
       </div>
@@ -2916,6 +2950,175 @@
         metalness: 0.55,
         marbles: ['#f97316', '#facc15', '#ef4444', '#38bdf8', '#a3e635', '#f43f5e', '#fbbf24', '#e2e8f0', '#c084fc', '#2dd4bf', '#fb7185', '#60a5fa'],
       },
+      acid_toxic: {
+        name: 'Radioactive Acid',
+        extreme: true,
+        accent: '#39ff14',
+        wall: '#091a06',
+        wallEdge: '#39ff14',
+        ramp: '#14380a',
+        backplate: '#030a02',
+        backplateAlt: '#0a1f06',
+        peg: '#ccff00',
+        pegFlash: '#ffffff',
+        windmill: '#22c55e',
+        hub: '#facc15',
+        bumper: '#39ff14',
+        bumperRing: '#facc15',
+        piston: '#166534',
+        seesaw: '#84cc16',
+        boost: '#00ffaa',
+        boostGlow: '#d9ff00',
+        materialKind: 'metal',
+        roughness: 0.18,
+        metalness: 0.78,
+        marbles: ['#39ff14', '#facc15', '#00ffaa', '#ff007f', '#ccff00', '#00f0ff', '#ff5e00', '#ffffff', '#a3e635', '#e040fb', '#22d3ee', '#fbbf24'],
+      },
+      hyper_plasma: {
+        name: 'Hyper Plasma UV',
+        extreme: true,
+        accent: '#ff00e5',
+        wall: '#130428',
+        wallEdge: '#00f5ff',
+        ramp: '#280852',
+        backplate: '#060112',
+        backplateAlt: '#110426',
+        peg: '#ff00e5',
+        pegFlash: '#ffffff',
+        windmill: '#9d00ff',
+        hub: '#00f5ff',
+        bumper: '#ff0099',
+        bumperRing: '#00f5ff',
+        piston: '#4c1d95',
+        seesaw: '#d946ef',
+        boost: '#00f5ff',
+        boostGlow: '#ff66ff',
+        materialKind: 'metal',
+        roughness: 0.16,
+        metalness: 0.84,
+        marbles: ['#ff00e5', '#00f5ff', '#ffe600', '#9d00ff', '#00ff9d', '#ff2a6d', '#ffffff', '#38bdf8', '#f472b6', '#a855f7', '#fbbf24', '#22d3ee'],
+      },
+      crimson_overdrive: {
+        name: 'Crimson Overdrive',
+        extreme: true,
+        accent: '#ff003c',
+        wall: '#190308',
+        wallEdge: '#ff003c',
+        ramp: '#3b0512',
+        backplate: '#080103',
+        backplateAlt: '#170307',
+        peg: '#ffbe0b',
+        pegFlash: '#ffffff',
+        windmill: '#dc2626',
+        hub: '#ffbe0b',
+        bumper: '#ff003c',
+        bumperRing: '#ffbe0b',
+        piston: '#7f1d1d',
+        seesaw: '#ef4444',
+        boost: '#ffbe0b',
+        boostGlow: '#ff4d6d',
+        materialKind: 'metal',
+        roughness: 0.2,
+        metalness: 0.85,
+        marbles: ['#ff003c', '#ffbe0b', '#ffffff', '#ff5400', '#00f5ff', '#ff007f', '#facc15', '#fb7185', '#e2e8f0', '#ff6b35', '#f43f5e', '#fde047'],
+      },
+      solar_supernova: {
+        name: 'Solar Supernova',
+        extreme: true,
+        accent: '#ffea00',
+        wall: '#210900',
+        wallEdge: '#ffea00',
+        ramp: '#4d1500',
+        backplate: '#0d0300',
+        backplateAlt: '#1f0800',
+        peg: '#ff6a00',
+        pegFlash: '#ffffff',
+        windmill: '#ff4800',
+        hub: '#ffea00',
+        bumper: '#ff0055',
+        bumperRing: '#ffea00',
+        piston: '#9a3412',
+        seesaw: '#ff8800',
+        boost: '#ffea00',
+        boostGlow: '#fff3a1',
+        materialKind: 'metal',
+        roughness: 0.18,
+        metalness: 0.82,
+        marbles: ['#ffea00', '#ff5500', '#ff006e', '#ffffff', '#9d00ff', '#00f5ff', '#ffbe0b', '#fb7185', '#ff9e00', '#e040fb', '#facc15', '#38bdf8'],
+      },
+      cryo_glitch: {
+        name: 'Cryo Glitch',
+        extreme: true,
+        accent: '#00ffff',
+        wall: '#031926',
+        wallEdge: '#00ffff',
+        ramp: '#06334a',
+        backplate: '#010b12',
+        backplateAlt: '#041d2c',
+        peg: '#ff007f',
+        pegFlash: '#ffffff',
+        windmill: '#06b6d4',
+        hub: '#ffffff',
+        bumper: '#00ffff',
+        bumperRing: '#ff007f',
+        piston: '#0284c7',
+        seesaw: '#22d3ee',
+        boost: '#00ffff',
+        boostGlow: '#b8ffff',
+        materialKind: 'glass',
+        roughness: 0.12,
+        metalness: 0.72,
+        marbles: ['#00ffff', '#ff007f', '#ffffff', '#38bdf8', '#a855f7', '#00ffaa', '#f472b6', '#67e8f9', '#facc15', '#818cf8', '#e0f2fe', '#ff2a85'],
+      },
+      prism_rave: {
+        name: 'Prism Rave (Live RGB)',
+        extreme: true,
+        prismCycle: true,
+        accent: '#00ff9d',
+        wall: '#0c0c14',
+        wallEdge: '#ff006e',
+        ramp: '#181829',
+        backplate: '#040407',
+        backplateAlt: '#0d0d17',
+        peg: '#ffe600',
+        pegFlash: '#ffffff',
+        windmill: '#ff006e',
+        hub: '#00d4ff',
+        bumper: '#c77dff',
+        bumperRing: '#00ff9d',
+        piston: '#3a86ff',
+        seesaw: '#ffbe0b',
+        boost: '#00ff9d',
+        boostGlow: '#ffffff',
+        materialKind: 'metal',
+        roughness: 0.15,
+        metalness: 0.88,
+        marbles: ['#ff006e', '#00ff9d', '#ffe600', '#00d4ff', '#c77dff', '#ff5400', '#39ff14', '#ff00e5', '#38bdf8', '#ffffff', '#ffbe0b', '#8338ec'],
+      },
+      void_amethyst: {
+        name: 'Void Amethyst',
+        extreme: true,
+        accent: '#e040fb',
+        wall: '#12031f',
+        wallEdge: '#e040fb',
+        ramp: '#270745',
+        backplate: '#06010d',
+        backplateAlt: '#110321',
+        peg: '#00ffcc',
+        pegFlash: '#ffffff',
+        windmill: '#a855f7',
+        hub: '#00ffcc',
+        bumper: '#e040fb',
+        bumperRing: '#00ffcc',
+        piston: '#581c87',
+        seesaw: '#c084fc',
+        boost: '#00ffcc',
+        boostGlow: '#f5d0fe',
+        materialKind: 'metal',
+        roughness: 0.18,
+        metalness: 0.86,
+        marbles: ['#e040fb', '#00ffcc', '#ffffff', '#facc15', '#38bdf8', '#ff007f', '#c084fc', '#39ff14', '#fb923c', '#818cf8', '#f472b6', '#22d3ee'],
+      },
     };
 
     const PALETTE_KEYS = Object.keys(PALETTES);
@@ -3002,6 +3205,66 @@
         hemiGround: '#0c1f19',
         keyColor: '#ecfdf5',
         rimColor: '#fde68a',
+        isLight: false,
+      },
+      toxic_reactor: {
+        name: 'Radioactive Reactor',
+        fog: '#061905',
+        bg3d: '#030d02',
+        hemiSky: '#39ff14',
+        hemiGround: '#041203',
+        keyColor: '#ecfccb',
+        rimColor: '#ccff00',
+        isLight: false,
+      },
+      hyper_warp: {
+        name: 'Hyperspace Warp',
+        fog: '#120329',
+        bg3d: '#070114',
+        hemiSky: '#ff00e5',
+        hemiGround: '#0a021c',
+        keyColor: '#f5d0fe',
+        rimColor: '#00f5ff',
+        isLight: false,
+      },
+      crimson_matrix: {
+        name: 'Crimson Laser Grid',
+        fog: '#26030a',
+        bg3d: '#120105',
+        hemiSky: '#ff2a55',
+        hemiGround: '#1a0207',
+        keyColor: '#ffe4e6',
+        rimColor: '#ffbe0b',
+        isLight: false,
+      },
+      prism_strobe: {
+        name: 'Prism Rave Arena',
+        fog: '#0b0818',
+        bg3d: '#05040c',
+        hemiSky: '#00ff9d',
+        hemiGround: '#160624',
+        keyColor: '#ffffff',
+        rimColor: '#ff006e',
+        isLight: false,
+      },
+      cryo_storm: {
+        name: 'Cryo Glitch Storm',
+        fog: '#031d2e',
+        bg3d: '#010f1a',
+        hemiSky: '#00ffff',
+        hemiGround: '#021524',
+        keyColor: '#ecfeff',
+        rimColor: '#ff007f',
+        isLight: false,
+      },
+      supernova: {
+        name: 'Supernova Core',
+        fog: '#2e0a00',
+        bg3d: '#140400',
+        hemiSky: '#ffea00',
+        hemiGround: '#1f0600',
+        keyColor: '#fef9c3',
+        rimColor: '#ff5500',
         isLight: false,
       },
     };
@@ -3609,6 +3872,14 @@
       finishedOrder: [],
       sortedMarbles: [],
       particles: [], // { x, y, vx, vy, size, color, life, maxLife, kind, rot, vrot }
+      shockwaves: [], // { x, y, radius, maxRadius, color, life, maxLife, lineWidth }
+      bolts: [], // { points: [{x, y}], color, life, maxLife }
+      fxMode: 'extreme', // 'normal' | 'extreme' | 'overdrive'
+      screenFlash: 0,
+      screenFlashColor: '#ffffff',
+      overdriveTimer: 0,
+      fovKick: 0,
+      speedlineIntensity: 0,
       track: {
         obstacles: [],
         obstacleByBodyId: new Map(),
@@ -4142,6 +4413,10 @@
       state.finishedOrder = [];
       state.sortedMarbles = [];
       state.particles = [];
+      state.shockwaves = [];
+      state.bolts = [];
+      state.screenFlash = 0;
+      state.fovKick = 0;
       nextObsId = 1;
     }
 
@@ -4326,28 +4601,84 @@
     }
 
     /* =========================================================================
-       PARTICLES (Shared between 2D & 3D)
+       PARTICLES & EXTREME SPECIAL EFFECTS (Shared between 2D & 3D)
        ========================================================================= */
+    function getFxScale() {
+      if (state.overdriveTimer > 0 || state.fxMode === 'overdrive') return 1.85;
+      if (state.fxMode === 'extreme') return 1.35;
+      return 0.85;
+    }
+
     function spawnBurst(x, y, color, count = 12, speed = 4.5, kind = 'spark') {
-      const cap = 320;
-      for (let i = 0; i < count; i++) {
+      const cap = 560;
+      const scaledCount = Math.max(1, Math.round(count * (kind === 'confetti' ? 1.15 : getFxScale())));
+      for (let i = 0; i < scaledCount; i++) {
         if (state.particles.length >= cap) state.particles.shift();
         const a = rand(0, Math.PI * 2);
-        const sp = rand(speed * 0.3, speed);
+        const sp = rand(speed * 0.3, speed * (state.fxMode === 'normal' ? 1.0 : 1.18));
         state.particles.push({
           x,
           y,
           vx: Math.cos(a) * sp,
           vy: Math.sin(a) * sp - (kind === 'confetti' ? rand(2, 6) : 0),
-          size: kind === 'confetti' ? rand(4, 7.5) : rand(2, 4.5),
-          color: kind === 'confetti' ? pick(['#facc15', '#f43f5e', '#38bdf8', '#34d399', '#a855f7', '#fb923c', '#ffffff']) : color,
+          size: kind === 'confetti' ? rand(4, 7.8) : rand(2.2, 5.2),
+          color: kind === 'confetti'
+            ? pick(['#facc15', '#ff006e', '#00f5ff', '#39ff14', '#e040fb', '#ff5500', '#ffffff'])
+            : color,
           life: 1,
-          maxLife: kind === 'confetti' ? rand(1.4, 2.8) : rand(0.28, 0.58),
+          maxLife: kind === 'confetti' ? rand(1.4, 2.8) : rand(0.28, 0.62),
           kind,
           rot: rand(0, Math.PI * 2),
-          vrot: rand(-9, 9),
+          vrot: rand(-10, 10),
         });
       }
+    }
+
+    function spawnShockwave(x, y, color, maxRadius = 115, duration = 0.42, lineWidth = 4) {
+      if (state.fxMode === 'normal' && state.overdriveTimer <= 0 && maxRadius < 130) return;
+      if (state.shockwaves.length >= 22) state.shockwaves.shift();
+      const boostMul = state.overdriveTimer > 0 || state.fxMode === 'overdrive' ? 1.25 : 1.0;
+      state.shockwaves.push({
+        x,
+        y,
+        radius: 10,
+        maxRadius: maxRadius * boostMul,
+        color,
+        life: 1,
+        maxLife: duration,
+        lineWidth,
+      });
+    }
+
+    function spawnLightningBolt(x1, y1, x2, y2, color = '#00f5ff', duration = 0.22) {
+      if (state.fxMode === 'normal' && state.overdriveTimer <= 0) return;
+      if (state.bolts.length >= 16) state.bolts.shift();
+      const segs = 7;
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const len = Math.hypot(dx, dy) || 1;
+      const nx = -dy / len;
+      const ny = dx / len;
+      const jitterAmp = clamp(len * 0.22, 12, 46);
+      const points = [{ x: x1, y: y1 }];
+      for (let i = 1; i < segs; i++) {
+        const t = i / segs;
+        const env = Math.sin(t * Math.PI);
+        const offset = (Math.random() - 0.5) * 2 * jitterAmp * env;
+        points.push({
+          x: x1 + dx * t + nx * offset,
+          y: y1 + dy * t + ny * offset,
+        });
+      }
+      points.push({ x: x2, y: y2 });
+      state.bolts.push({ points, color, life: 1, maxLife: duration });
+    }
+
+    function triggerScreenFlash(color, intensity = 0.34, fovPunch = 4.2) {
+      const mul = state.fxMode === 'normal' && state.overdriveTimer <= 0 ? 0.35 : state.fxMode === 'overdrive' || state.overdriveTimer > 0 ? 1.25 : 1.0;
+      state.screenFlash = Math.min(0.82, Math.max(state.screenFlash, intensity * mul));
+      state.screenFlashColor = color;
+      state.fovKick = Math.min(11, Math.max(state.fovKick, fovPunch * mul));
     }
 
     function updateParticles(dt) {
@@ -4367,6 +4698,72 @@
         } else {
           p.vy += 0.08 * dt * 60;
           p.vx *= 0.94;
+        }
+      }
+
+      // Expanding shockwaves
+      for (let i = state.shockwaves.length - 1; i >= 0; i--) {
+        const sw = state.shockwaves[i];
+        sw.life -= dt / sw.maxLife;
+        if (sw.life <= 0) {
+          state.shockwaves.splice(i, 1);
+          continue;
+        }
+        const prog = 1 - sw.life;
+        sw.radius = lerp(10, sw.maxRadius, 1 - Math.pow(1 - prog, 2.2));
+      }
+
+      // Crackling lightning bolts
+      for (let i = state.bolts.length - 1; i >= 0; i--) {
+        const b = state.bolts[i];
+        b.life -= dt / b.maxLife;
+        if (b.life <= 0) {
+          state.bolts.splice(i, 1);
+        }
+      }
+
+      // Decay screen flash, FOV punch & Overdrive surge
+      if (state.screenFlash > 0) {
+        state.screenFlash = Math.max(0, state.screenFlash - dt * 1.9);
+      }
+      if (state.fovKick > 0) {
+        state.fovKick = damp(state.fovKick, 0, 5.5, dt);
+        if (state.fovKick < 0.05) state.fovKick = 0;
+      }
+      if (state.overdriveTimer > 0) {
+        state.overdriveTimer = Math.max(0, state.overdriveTimer - dt);
+      }
+
+      // Compute kinetic radial speedline intensity from leader speed / jumps / Overdrive
+      const lead = state.sortedMarbles[0];
+      let targetSpeedlines = 0;
+      if (state.raceState === 'racing' && lead && !lead.finished) {
+        const leadSpd = Math.hypot(lead.body.velocity.x, lead.body.velocity.y);
+        if (lead.boostTimer > 0 || lead.airJumpId > 0) targetSpeedlines = Math.max(targetSpeedlines, 0.72);
+        else if (leadSpd > 14.5) targetSpeedlines = clamp((leadSpd - 14.5) / 10, 0, 0.6);
+      }
+      if (state.overdriveTimer > 0) targetSpeedlines = Math.max(targetSpeedlines, 0.92);
+      else if (state.fxMode === 'overdrive' && state.raceState === 'racing') targetSpeedlines = Math.max(targetSpeedlines, 0.58);
+      if (state.fxMode === 'normal' && state.overdriveTimer <= 0) targetSpeedlines *= 0.25;
+      state.speedlineIntensity = damp(state.speedlineIntensity, targetSpeedlines, 6.5, dt);
+
+      // Ambient overdrive plasma sparks & arcs near lead pack
+      if ((state.overdriveTimer > 0 || state.fxMode === 'overdrive') && state.raceState === 'racing' && lead && !lead.finished) {
+        if (Math.random() < dt * 8.5) {
+          const hueCol = `hsl(${(state.elapsed * 260 + Math.random() * 90) % 360}, 100%, 62%)`;
+          const rx = rand(INNER_L + 30, INNER_R - 30);
+          const ry = lead.body.position.y + rand(-220, 260);
+          spawnBurst(rx, ry, hueCol, 4, 4.2, 'spark');
+          if (Math.random() < 0.35) {
+            spawnLightningBolt(
+              lead.body.position.x,
+              lead.body.position.y,
+              rx,
+              ry,
+              hueCol,
+              0.18,
+            );
+          }
         }
       }
     }
@@ -4430,14 +4827,20 @@
               y: Math.max(4.5, Math.abs(ny) * obs.power * 0.7),
             });
             spawnBurst(obs.x + nx * obs.r, obs.y + ny * obs.r, '#38bdf8', 10, 4.4, 'spark');
+            spawnShockwave(obs.x, obs.y, '#38bdf8', 95, 0.34, 3.5);
           } else {
             const mult = (mObj && mObj.chaosTimer > 0 && mObj.chaosKind === 'hyperbounce') ? 1.45 : 1.0;
             Body.setVelocity(marbleBody, { x: nx * obs.power * mult, y: ny * obs.power * mult });
-            spawnBurst(obs.x + nx * obs.r, obs.y + ny * obs.r, palette.bumperRing, 10, 4.8, 'spark');
+            spawnBurst(obs.x + nx * obs.r, obs.y + ny * obs.r, palette.bumperRing, 12, 5.2, 'spark');
+            spawnShockwave(obs.x, obs.y, palette.bumperRing, 108, 0.36, 4);
+            if (Math.abs(obs.y - state.camY) < 520 && Math.random() < 0.65) {
+              spawnLightningBolt(obs.x, obs.y, marbleBody.position.x, marbleBody.position.y, palette.accent, 0.18);
+            }
           }
           obs.flash = 1.0;
           if (Math.abs(obs.y - state.camY) < 520) {
-            state.shake = Math.min(12, state.shake + 4.2);
+            state.shake = Math.min(14, state.shake + (state.fxMode === 'normal' ? 3.5 : 5.4));
+            if (intensity > 0.55) triggerScreenFlash(palette.bumperRing, 0.14, 2.2);
             audio.bumper(intensity);
           }
         } else if (obs.type === 'peg') {
@@ -4459,7 +4862,12 @@
               x: clamp(marbleBody.velocity.x + kickX, -15, 15),
               y: Math.max(marbleBody.velocity.y, 4.2),
             });
-            spawnBurst(marbleBody.position.x, marbleBody.position.y, palette.accent, 7, 3.8, 'spark');
+            spawnBurst(marbleBody.position.x, marbleBody.position.y, palette.accent, 11, 4.8, 'spark');
+            spawnShockwave(marbleBody.position.x, marbleBody.position.y, palette.accent, 92, 0.32, 3.5);
+            if (Math.abs(marbleBody.position.y - state.camY) < 520) {
+              spawnLightningBolt(obs.pivotX, obs.pivotY, marbleBody.position.x, marbleBody.position.y, palette.wallEdge, 0.2);
+              state.shake = Math.min(14, state.shake + 3.4);
+            }
           }
           if (Math.abs(marbleBody.position.y - state.camY) < 480 && impact > 2.2) {
             audio.woodHit(intensity);
@@ -4550,21 +4958,31 @@
                 x: m.body.velocity.x * 0.92,
                 y: Math.max(m.body.velocity.y, 12.2),
               });
-              spawnBurst(m.body.position.x, m.body.position.y, palette.boostGlow, 8, 3.6, 'spark');
-              if (Math.abs(py - state.camY) < 520) audio.boost();
+              spawnBurst(m.body.position.x, m.body.position.y, palette.boostGlow, 12, 4.8, 'spark');
+              spawnShockwave(m.body.position.x, m.body.position.y, palette.accent, 118, 0.4, 4.2);
+              if (Math.abs(py - state.camY) < 520) {
+                spawnLightningBolt(INNER_L + 24, j.lipY, m.body.position.x, m.body.position.y, palette.boostGlow, 0.22);
+                spawnLightningBolt(INNER_R - 24, j.lipY, m.body.position.x, m.body.position.y, palette.accent, 0.22);
+                if (m.rank <= 3) triggerScreenFlash(palette.accent, 0.22, 6.2);
+                audio.boost();
+              }
             }
           } else if (py > j.lipY && py < j.gapEndY) {
             // Maintain brisk forward glide across the mid-air chasm
             if (m.body.velocity.y < 10.5) {
               Body.setVelocity(m.body, { x: m.body.velocity.x, y: 10.8 });
             }
-            if (Math.random() < 0.28) {
-              spawnBurst(m.body.position.x, m.body.position.y, '#f6c915', 1, 1.5, 'spark');
+            if (Math.random() < 0.35) {
+              spawnBurst(m.body.position.x, m.body.position.y, palette.accent, 1, 1.8, 'spark');
             }
           } else if (m.airJumpId === j.id && py >= j.gapEndY && py <= j.landY) {
             m.airJumpId = 0;
-            spawnBurst(m.body.position.x, m.body.position.y, '#4ade80', 7, 3.2, 'spark');
-            if (Math.abs(py - state.camY) < 520) audio.woodHit(0.55);
+            spawnBurst(m.body.position.x, m.body.position.y, '#4ade80', 10, 4.2, 'spark');
+            spawnShockwave(m.body.position.x, m.body.position.y, '#4ade80', 104, 0.36, 3.8);
+            if (Math.abs(py - state.camY) < 520) {
+              state.shake = Math.min(12, state.shake + 2.8);
+              audio.woodHit(0.55);
+            }
           }
         }
       }
@@ -4587,7 +5005,11 @@
               y: pad.dirY * pad.force,
             });
             if (m.boostTimer <= 0.08) {
-              if (Math.abs(pad.y - state.camY) < 520) audio.boost();
+              spawnShockwave(m.body.position.x, m.body.position.y, palette.boostGlow, 88, 0.3, 3.2);
+              if (Math.abs(pad.y - state.camY) < 520) {
+                if (m.rank === 1) triggerScreenFlash(palette.boost, 0.16, 4.5);
+                audio.boost();
+              }
             }
             m.boostTimer = Math.max(m.boostTimer, 0.75);
           }
@@ -4732,11 +5154,18 @@
             if (state.finishedOrder.length === 1) {
               state.slowMoTimer = 1.65;
               audio.fanfare();
-              spawnBurst(b.position.x, finishY, fx.primary, fx.count, 10, 'confetti');
-              spawnBurst(WORLD_W * 0.5, finishY - 40, fx.secondary, Math.round(fx.count * 0.72), 11, 'confetti');
+              spawnBurst(b.position.x, finishY, fx.primary, fx.count, 11, 'confetti');
+              spawnBurst(WORLD_W * 0.5, finishY - 40, fx.secondary, Math.round(fx.count * 0.8), 12, 'confetti');
+              spawnShockwave(b.position.x, finishY, palette.accent, 230, 0.65, 6);
+              spawnShockwave(b.position.x, finishY, '#ffffff', 160, 0.45, 4);
+              spawnLightningBolt(INNER_L + 10, finishY - 60, b.position.x, finishY, palette.accent, 0.36);
+              spawnLightningBolt(INNER_R - 10, finishY - 60, b.position.x, finishY, palette.boostGlow, 0.36);
+              triggerScreenFlash(palette.accent, 0.45, 7.5);
+              state.shake = Math.min(18, state.shake + 9);
               showToast(`1st Place: ${m.name}`);
             } else if (state.finishedOrder.length <= 3) {
-              spawnBurst(b.position.x, finishY, fx.primary, 32, 7.5, 'confetti');
+              spawnBurst(b.position.x, finishY, fx.primary, 36, 8.2, 'confetti');
+              spawnShockwave(b.position.x, finishY, fx.primary, 130, 0.42, 4);
             }
 
             const targetPodium = Math.min(3, state.marbles.length);
@@ -5093,6 +5522,174 @@
           ctx.arc(mx, my, (i % 2) + 1.2, 0, Math.PI * 2);
           ctx.fill();
         }
+      } else if (bgKey === 'toxic_reactor') {
+        const g = ctx.createLinearGradient(0, 0, 0, h);
+        g.addColorStop(0, '#020802');
+        g.addColorStop(0.5, '#071c05');
+        g.addColorStop(1, '#0d3308');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, h);
+        // Pulsing reactor core bloom
+        const pulse = 0.8 + 0.2 * Math.sin(time * 3.4);
+        const core = ctx.createRadialGradient(w * 0.5, h * 0.55, 10, w * 0.5, h * 0.55, w * 0.65 * pulse);
+        core.addColorStop(0, 'rgba(57, 255, 20, 0.34)');
+        core.addColorStop(0.45, 'rgba(163, 230, 53, 0.12)');
+        core.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = core;
+        ctx.fillRect(0, 0, w, h);
+        // Hex / hazard scanline rings
+        ctx.strokeStyle = 'rgba(57, 255, 20, 0.18)';
+        ctx.lineWidth = 1.4;
+        for (let r = 40; r < w * 0.85; r += 58) {
+          const rad = ((r + time * 32) % (w * 0.85));
+          ctx.beginPath();
+          ctx.arc(w * 0.5, h * 0.55, rad, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+        // Rising radioactive sparks
+        for (let i = 0; i < 42; i++) {
+          const rx = ((i * 113 + Math.sin(time * 2 + i) * 18) % w + w) % w;
+          const ry = (((i * 211) - scrollY * 0.14 - time * 55) % h + h) % h;
+          ctx.fillStyle = i % 3 === 0 ? 'rgba(250, 204, 21, 0.72)' : 'rgba(57, 255, 20, 0.68)';
+          ctx.beginPath();
+          ctx.arc(rx, ry, 1.4 + (i % 3) * 0.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else if (bgKey === 'hyper_warp') {
+        const g = ctx.createLinearGradient(0, 0, 0, h);
+        g.addColorStop(0, '#050112');
+        g.addColorStop(0.5, '#190438');
+        g.addColorStop(1, '#08011c');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, h);
+        const cx = w * 0.5;
+        const cy = h * 0.42;
+        const glow = ctx.createRadialGradient(cx, cy, 4, cx, cy, w * 0.6);
+        glow.addColorStop(0, 'rgba(255, 0, 229, 0.42)');
+        glow.addColorStop(0.45, 'rgba(0, 245, 255, 0.16)');
+        glow.addColorStop(1, 'rgba(0, 0, 0, 0)');
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, w, h);
+        // Radiating hyperspace warp speed streaks
+        for (let i = 0; i < 54; i++) {
+          const ang = (i / 54) * Math.PI * 2 + time * 0.18;
+          const phase = ((time * 1.4 + i * 0.37) % 1);
+          const r0 = 18 + phase * w * 0.78;
+          const r1 = r0 + 34 + phase * 82;
+          ctx.strokeStyle = i % 2 === 0 ? `rgba(0, 245, 255, ${(0.25 + phase * 0.65).toFixed(2)})` : `rgba(255, 0, 229, ${(0.22 + phase * 0.62).toFixed(2)})`;
+          ctx.lineWidth = 1.2 + phase * 1.8;
+          ctx.beginPath();
+          ctx.moveTo(cx + Math.cos(ang) * r0, cy + Math.sin(ang) * r0);
+          ctx.lineTo(cx + Math.cos(ang) * r1, cy + Math.sin(ang) * r1);
+          ctx.stroke();
+        }
+      } else if (bgKey === 'crimson_matrix') {
+        const g = ctx.createLinearGradient(0, 0, 0, h);
+        g.addColorStop(0, '#090104');
+        g.addColorStop(0.55, '#29030b');
+        g.addColorStop(1, '#0f0105');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, h);
+        // Perspective laser grid
+        const horiz = h * 0.54;
+        ctx.strokeStyle = 'rgba(255, 0, 60, 0.28)';
+        ctx.lineWidth = 1.2;
+        for (let i = -8; i <= 8; i++) {
+          ctx.beginPath();
+          ctx.moveTo(w * 0.5 + i * 16, horiz);
+          ctx.lineTo(w * 0.5 + i * 86, h);
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(w * 0.5 + i * 16, horiz);
+          ctx.lineTo(w * 0.5 + i * 86, 0);
+          ctx.stroke();
+        }
+        const scanOff = (time * 52 + scrollY * 0.25) % 44;
+        for (let y = scanOff; y < h; y += 44) {
+          ctx.strokeStyle = Math.abs(y - horiz) < 50 ? 'rgba(255, 190, 11, 0.42)' : 'rgba(255, 0, 60, 0.22)';
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(w, y);
+          ctx.stroke();
+        }
+        const bar = ctx.createLinearGradient(0, horiz - 30, 0, horiz + 30);
+        bar.addColorStop(0, 'rgba(255, 0, 60, 0)');
+        bar.addColorStop(0.5, 'rgba(255, 0, 60, 0.45)');
+        bar.addColorStop(1, 'rgba(255, 0, 60, 0)');
+        ctx.fillStyle = bar;
+        ctx.fillRect(0, horiz - 30, w, 60);
+      } else if (bgKey === 'prism_strobe') {
+        const hue = (time * 55) % 360;
+        const g = ctx.createLinearGradient(0, 0, w, h);
+        g.addColorStop(0, `hsl(${hue}, 82%, 8%)`);
+        g.addColorStop(0.5, `hsl(${(hue + 110) % 360}, 78%, 11%)`);
+        g.addColorStop(1, `hsl(${(hue + 220) % 360}, 82%, 8%)`);
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, h);
+        // Sweeping chromatic aurora beams
+        for (let i = 0; i < 5; i++) {
+          const bh = (hue + i * 72) % 360;
+          const bx = w * (0.15 + i * 0.18) + Math.sin(time * 1.4 + i) * 34;
+          const bg = ctx.createRadialGradient(bx, h * (0.25 + (i % 3) * 0.25), 8, bx, h * (0.25 + (i % 3) * 0.25), w * 0.44);
+          bg.addColorStop(0, `hsla(${bh}, 100%, 60%, 0.34)`);
+          bg.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = bg;
+          ctx.fillRect(0, 0, w, h);
+        }
+        // Shimmering diamond bokeh
+        for (let i = 0; i < 36; i++) {
+          const sx = ((i * 151 + Math.cos(time + i) * 20) % w + w) % w;
+          const sy = (((i * 239) - scrollY * 0.1 - time * 26) % h + h) % h;
+          const sz = 2.5 + (i % 3) * 1.8;
+          ctx.fillStyle = `hsla(${(hue + i * 31) % 360}, 100%, 70%, 0.62)`;
+          ctx.save();
+          ctx.translate(sx, sy);
+          ctx.rotate(Math.PI * 0.25);
+          ctx.fillRect(-sz * 0.5, -sz * 0.5, sz, sz);
+          ctx.restore();
+        }
+      } else if (bgKey === 'cryo_storm') {
+        const g = ctx.createLinearGradient(0, 0, 0, h);
+        g.addColorStop(0, '#010a14');
+        g.addColorStop(0.5, '#04243b');
+        g.addColorStop(1, '#021221');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, h);
+        // Electric cyan + glitch magenta horizon bands
+        for (let i = 0; i < 14; i++) {
+          const gy = ((i * 71 + Math.floor(time * 8) * 19) % h);
+          const gh = i % 3 === 0 ? 4 : 1.5;
+          ctx.fillStyle = i % 4 === 0 ? 'rgba(255, 0, 127, 0.22)' : 'rgba(0, 255, 255, 0.2)';
+          ctx.fillRect(0, gy, w, gh);
+        }
+        // Crisp drifting frost shards
+        for (let i = 0; i < 40; i++) {
+          const fx = ((i * 139 + time * 18) % w + w) % w;
+          const fy = (((i * 193) - scrollY * 0.12 + time * 42) % h + h) % h;
+          ctx.fillStyle = i % 5 === 0 ? 'rgba(255, 0, 127, 0.65)' : 'rgba(186, 255, 255, 0.72)';
+          ctx.fillRect(fx, fy, 4 + (i % 3) * 2, 1.8);
+        }
+      } else if (bgKey === 'supernova') {
+        const g = ctx.createRadialGradient(w * 0.5, h * 0.36, 12, w * 0.5, h * 0.36, Math.max(w, h) * 0.78);
+        g.addColorStop(0, '#fff7ad');
+        g.addColorStop(0.16, '#ff8800');
+        g.addColorStop(0.42, '#7a0c1d');
+        g.addColorStop(0.76, '#1f0412');
+        g.addColorStop(1, '#080105');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, h);
+        // Orbiting plasma flare arcs
+        ctx.save();
+        ctx.translate(w * 0.5, h * 0.36);
+        for (let i = 0; i < 5; i++) {
+          ctx.rotate(time * (0.25 + i * 0.08) * (i % 2 ? 1 : -1));
+          ctx.strokeStyle = i % 2 === 0 ? 'rgba(255, 234, 0, 0.36)' : 'rgba(255, 0, 110, 0.28)';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 54 + i * 38, 22 + i * 16, 0, 0, Math.PI * 1.45);
+          ctx.stroke();
+        }
+        ctx.restore();
       }
     }
 
@@ -5492,8 +6089,9 @@
           }
         }
 
-        // Marble trails (skin-themed & boost-enhanced)
+        // Marble trails (comet glow enhanced in Extreme / Overdrive modes)
         if (!isPip) {
+          const highFx = state.fxMode !== 'normal' || state.overdriveTimer > 0;
           for (const m of state.marbles) {
             if (m.trail.length < 2) continue;
             const py = m.body.position.y;
@@ -5503,12 +6101,14 @@
             for (let i = 1; i < m.trail.length; i++) {
               const t = i / m.trail.length;
               let strokeCol = m.color;
-              if (m.boostTimer > 0) strokeCol = pal.boostGlow;
+              if (state.overdriveTimer > 0 || pal.prismCycle) {
+                strokeCol = `hsl(${(state.elapsed * 320 + i * 24 + m.id * 29) % 360}, 100%, 62%)`;
+              } else if (m.boostTimer > 0) strokeCol = pal.boostGlow;
               else if (skinDef.trailColor === 'rainbow') strokeCol = `hsl(${(state.elapsed * 220 + i * 28 + m.id * 20) % 360}, 95%, 64%)`;
               else if (skinDef.trailColor) strokeCol = skinDef.trailColor;
               ctx.strokeStyle = strokeCol;
-              ctx.globalAlpha = t * (m.boostTimer > 0 ? 0.72 : m.skin !== 'standard' ? 0.52 : 0.28);
-              ctx.lineWidth = t * MARBLE_R * (m.skin !== 'standard' || m.boostTimer > 0 ? 1.35 : 1.1);
+              ctx.globalAlpha = t * (m.boostTimer > 0 ? 0.85 : highFx ? 0.58 : m.skin !== 'standard' ? 0.52 : 0.28);
+              ctx.lineWidth = t * MARBLE_R * (m.boostTimer > 0 || highFx ? 1.55 : m.skin !== 'standard' ? 1.35 : 1.1);
               ctx.beginPath();
               ctx.moveTo(m.trail[i - 1].x, m.trail[i - 1].y);
               ctx.lineTo(m.trail[i].x, m.trail[i].y);
@@ -5688,6 +6288,49 @@
           }
         }
 
+        // Expanding Shockwave Rings (2D)
+        for (const sw of state.shockwaves) {
+          if (sw.y + sw.maxRadius < minY || sw.y - sw.maxRadius > maxY) continue;
+          ctx.save();
+          ctx.globalAlpha = clamp(sw.life * 0.85, 0, 1);
+          ctx.strokeStyle = sw.color;
+          ctx.lineWidth = sw.lineWidth * (1.2 + (1 - sw.life) * 0.9);
+          ctx.beginPath();
+          ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.globalAlpha = clamp(sw.life * 0.65, 0, 1);
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = Math.max(1.2, sw.lineWidth * 0.42);
+          ctx.beginPath();
+          ctx.arc(sw.x, sw.y, sw.radius, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Electric Lightning Bolts (2D)
+        for (const b of state.bolts) {
+          if (!b.points || b.points.length < 2) continue;
+          const by = b.points[0].y;
+          if (by + 300 < minY || by - 300 > maxY) continue;
+          ctx.save();
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          // Outer plasma glow stroke
+          ctx.globalAlpha = clamp(b.life * 0.72, 0, 1);
+          ctx.strokeStyle = b.color;
+          ctx.lineWidth = 7.5;
+          ctx.beginPath();
+          ctx.moveTo(b.points[0].x, b.points[0].y);
+          for (let i = 1; i < b.points.length; i++) ctx.lineTo(b.points[i].x, b.points[i].y);
+          ctx.stroke();
+          // Crisp white lightning core
+          ctx.globalAlpha = clamp(b.life, 0, 1);
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2.4;
+          ctx.stroke();
+          ctx.restore();
+        }
+
         // Particles
         for (const p of state.particles) {
           if (p.y + 30 < minY || p.y - 30 > maxY) continue;
@@ -5859,6 +6502,12 @@
         this.marbleTextures = [];
         this.skinTextures = {};
         this.boostTex = null;
+        this.trackRailGlowMat = null;
+        this.shockwavePool = [];
+        this.boltLines = null;
+        this.boltPosArr = null;
+        this.boltColArr = null;
+        this.lastBgAnimTime = 0;
         this.backdropTex = null;
         this.backdropCanvas = null;
         this.backdropCtx = null;
@@ -6036,13 +6685,51 @@
       }
 
       setupParticles() {
-        const cap = 320;
+        const cap = 560;
         const geo = new THREE.BoxGeometry(0.28, 0.16, 0.08);
         const mat = new THREE.MeshBasicMaterial({ color: 0xffffff });
         this.particleInstanced = new THREE.InstancedMesh(geo, mat, cap);
         this.particleInstanced.frustumCulled = false;
         this.particleInstanced.count = 0;
         this.scene.add(this.particleInstanced);
+
+        // Pooled 3D Additive Expanding Shockwave Rings (zero GC per frame)
+        const swGeo = new THREE.TorusGeometry(1, 0.14, 10, 32);
+        this.shockwavePool = [];
+        for (let i = 0; i < 18; i++) {
+          const swMat = new THREE.MeshBasicMaterial({
+            color: 0xffffff,
+            transparent: true,
+            opacity: 0,
+            depthWrite: false,
+            blending: THREE.AdditiveBlending,
+          });
+          const ring = new THREE.Mesh(swGeo, swMat);
+          ring.visible = false;
+          ring.renderOrder = 6;
+          this.scene.add(ring);
+          this.shockwavePool.push(ring);
+        }
+
+        // Dynamic 3D Additive Electric Lightning Arcs (pre-allocated Float32 buffers, zero GC)
+        const maxVerts = 16 * 7 * 2; // 16 bolts x 7 segments x 2 vertices
+        this.boltPosArr = new Float32Array(maxVerts * 3);
+        this.boltColArr = new Float32Array(maxVerts * 3);
+        const boltGeo = new THREE.BufferGeometry();
+        boltGeo.setAttribute('position', new THREE.BufferAttribute(this.boltPosArr, 3));
+        boltGeo.setAttribute('color', new THREE.BufferAttribute(this.boltColArr, 3));
+        boltGeo.setDrawRange(0, 0);
+        const boltMat = new THREE.LineBasicMaterial({
+          vertexColors: true,
+          transparent: true,
+          opacity: 0.95,
+          depthWrite: false,
+          blending: THREE.AdditiveBlending,
+        });
+        this.boltLines = new THREE.LineSegments(boltGeo, boltMat);
+        this.boltLines.frustumCulled = false;
+        this.boltLines.renderOrder = 7;
+        this.scene.add(this.boltLines);
       }
 
       buildMarbleTextures() {
@@ -6399,6 +7086,7 @@
         this.trackPegInstanced = null;
         this.trackPegFlashPool = [];
         this.boostTex = null;
+        this.trackRailGlowMat = null;
       }
 
       makeBeveledBar(w, h, depth, bevel = 0.08) {
@@ -6577,12 +7265,13 @@
           side: THREE.DoubleSide,
         });
         const railGlowMat = new THREE.MeshStandardMaterial({
-          color: '#fde68a',
-          roughness: 0.16,
-          metalness: 0.5,
+          color: pal.extreme ? pal.wallEdge : '#fde68a',
+          roughness: 0.14,
+          metalness: 0.55,
           emissive: pal.accent,
-          emissiveIntensity: 0.95,
+          emissiveIntensity: pal.extreme ? 1.45 : 0.95,
         });
+        this.trackRailGlowMat = railGlowMat;
         const leftRimProf = [
           [-halfW - rimW, rimH - 1.2, 0],
           [-halfW - rimW, rimH, 0.35],
@@ -7727,7 +8416,7 @@
             this.syncMarbleAuraAndEmissive(m);
           }
 
-          const pCount = Math.min(state.particles.length, 320);
+          const pCount = Math.min(state.particles.length, 560);
           this.particleInstanced.count = pCount;
           for (let i = 0; i < pCount; i++) {
             const p = state.particles[i];
@@ -7746,6 +8435,7 @@
             this.particleInstanced.instanceMatrix.needsUpdate = true;
             if (this.particleInstanced.instanceColor) this.particleInstanced.instanceColor.needsUpdate = true;
           }
+          this.sync3DVfx(false);
 
           const [targetX, targetY] = worldTo3D(state.camX, state.camY);
           const sway = Math.sin(state.elapsed * 0.45) * 2.2;
@@ -7768,6 +8458,7 @@
             dy = 5.5;
             dz = 44 / state.camZoom;
           }
+          desiredFov += state.fovKick * 0.65;
 
           if (Math.abs(this.camera.fov - desiredFov) > 0.05) {
             this.camera.fov = damp(this.camera.fov, desiredFov, 6, dt);
@@ -7868,11 +8559,11 @@
             this.syncMarbleAuraAndEmissive(m);
           }
 
-          const pCount = Math.min(state.particles.length, 320);
+          const pCount = Math.min(state.particles.length, 560);
           this.particleInstanced.count = pCount;
           for (let i = 0; i < pCount; i++) {
             const p = state.particles[i];
-            trackPoint(p.x, p.y, 1.15 + (i % 4) * 0.14, _pos);
+            trackPoint(p.x, p.y, 1.15 + (i % 4) * 0.14, _pos, 12, true);
             _euler.set(p.rot * 0.7, p.rot, p.rot * 0.5);
             _quat.setFromEuler(_euler);
             const sc = (p.size * 0.17) * clamp(p.life * 1.4, 0.2, 1);
@@ -7886,6 +8577,7 @@
             this.particleInstanced.instanceMatrix.needsUpdate = true;
             if (this.particleInstanced.instanceColor) this.particleInstanced.instanceColor.needsUpdate = true;
           }
+          this.sync3DVfx(true);
 
           // Steep sweeping Chase / POV / Heli camera riding down the curved U-pipe coaster
           const lead = state.sortedMarbles[0];
@@ -7915,6 +8607,7 @@
             _tfCamPos.copy(_tfTemp).addScaledVector(_tfT, -21.5 / state.camZoom).addScaledVector(_tfN, 23.5).addScaledVector(_tfR, sway * 0.8);
             _tfCamLook.copy(_tfTemp).addScaledVector(_tfT, 15.5).addScaledVector(_tfN, -1.8);
           }
+          desiredFov += state.fovKick;
 
           if (Math.abs(this.camera.fov - desiredFov) > 0.05) {
             this.camera.fov = damp(this.camera.fov, desiredFov, 6, dt);
@@ -7986,6 +8679,125 @@
         }
       }
 
+      sync3DVfx(isTrack) {
+        const pal = PALETTES[state.activePaletteKey];
+
+        // 1. Pooled 3D Shockwave Rings
+        const swCount = Math.min(state.shockwaves.length, this.shockwavePool.length);
+        for (let i = 0; i < swCount; i++) {
+          const sw = state.shockwaves[i];
+          const ring = this.shockwavePool[i];
+          if (isTrack) {
+            sampleTrackFrame(sw.y, _tfP, _tfR, _tfN, _tfT);
+            const u = (sw.x - WORLD_W * 0.5) * SCALE;
+            const air = getTrackSpecialLift(sw.x, sw.y, 12);
+            ring.position.copy(_tfP).addScaledVector(_tfR, u).addScaledVector(_tfN, halfPipeLift(u) + air + 0.65);
+            trackBasisQuat(_tfR, _tfN, _tfT, 0, ring.quaternion);
+            ring.rotateX(Math.PI * 0.5);
+          } else {
+            const [tx, ty] = worldTo3D(sw.x, sw.y);
+            ring.position.set(tx, ty, 1.45);
+            ring.quaternion.identity();
+          }
+          const sc = Math.max(0.25, sw.radius * SCALE);
+          ring.scale.set(sc, sc, 1);
+          ring.material.color.set(sw.color);
+          ring.material.opacity = clamp(sw.life * 0.85, 0, 1);
+          ring.visible = true;
+        }
+        for (let i = swCount; i < this.shockwavePool.length; i++) {
+          this.shockwavePool[i].visible = false;
+        }
+
+        // 2. Dynamic 3D Electric Lightning Arcs
+        if (this.boltLines && this.boltPosArr && this.boltColArr) {
+          let vIdx = 0;
+          const maxVerts = this.boltPosArr.length / 3;
+          for (let bIdx = 0; bIdx < state.bolts.length; bIdx++) {
+            const b = state.bolts[bIdx];
+            const pts = b.points;
+            if (!pts || pts.length < 2) continue;
+            _color.set(b.color);
+            const bright = clamp(b.life * 1.4, 0.25, 1.3);
+            const cr = Math.min(1, _color.r * bright + 0.35);
+            const cg = Math.min(1, _color.g * bright + 0.35);
+            const cb = Math.min(1, _color.b * bright + 0.35);
+            for (let s = 0; s < pts.length - 1 && vIdx + 2 <= maxVerts; s++) {
+              const p0 = pts[s];
+              const p1 = pts[s + 1];
+              if (isTrack) {
+                trackPoint(p0.x, p0.y, 1.45, _pos, 12, true);
+                this.boltPosArr[vIdx * 3] = _pos.x;
+                this.boltPosArr[vIdx * 3 + 1] = _pos.y;
+                this.boltPosArr[vIdx * 3 + 2] = _pos.z;
+                trackPoint(p1.x, p1.y, 1.45, _pos, 12, true);
+                this.boltPosArr[(vIdx + 1) * 3] = _pos.x;
+                this.boltPosArr[(vIdx + 1) * 3 + 1] = _pos.y;
+                this.boltPosArr[(vIdx + 1) * 3 + 2] = _pos.z;
+              } else {
+                const [x0, y0] = worldTo3D(p0.x, p0.y);
+                const [x1, y1] = worldTo3D(p1.x, p1.y);
+                this.boltPosArr[vIdx * 3] = x0;
+                this.boltPosArr[vIdx * 3 + 1] = y0;
+                this.boltPosArr[vIdx * 3 + 2] = 1.85;
+                this.boltPosArr[(vIdx + 1) * 3] = x1;
+                this.boltPosArr[(vIdx + 1) * 3 + 1] = y1;
+                this.boltPosArr[(vIdx + 1) * 3 + 2] = 1.85;
+              }
+              this.boltColArr[vIdx * 3] = cr;
+              this.boltColArr[vIdx * 3 + 1] = cg;
+              this.boltColArr[vIdx * 3 + 2] = cb;
+              this.boltColArr[(vIdx + 1) * 3] = cr;
+              this.boltColArr[(vIdx + 1) * 3 + 1] = cg;
+              this.boltColArr[(vIdx + 1) * 3 + 2] = cb;
+              vIdx += 2;
+            }
+          }
+          const geo = this.boltLines.geometry;
+          geo.setDrawRange(0, vIdx);
+          if (vIdx > 0) {
+            geo.attributes.position.needsUpdate = true;
+            geo.attributes.color.needsUpdate = true;
+          }
+        }
+
+        // 3. Live RGB Prism / Overdrive dynamic lighting & rail glow
+        const prismActive = Boolean(pal.prismCycle) || state.overdriveTimer > 0 || state.fxMode === 'overdrive';
+        if (prismActive) {
+          const h1 = (state.elapsed * (state.overdriveTimer > 0 ? 0.55 : 0.24)) % 1;
+          const h2 = (h1 + 0.38) % 1;
+          this.accentLight.color.setHSL(h1, 1.0, 0.55);
+          this.rimLight.color.setHSL(h2, 1.0, 0.62);
+          this.accentLight.intensity = 26 + state.screenFlash * 32 + Math.sin(state.elapsed * 9) * 5;
+          if (this.trackRailGlowMat) {
+            this.trackRailGlowMat.emissive.setHSL(h1, 1.0, 0.52);
+            this.trackRailGlowMat.color.setHSL((h1 + 0.12) % 1, 0.95, 0.72);
+            this.trackRailGlowMat.emissiveIntensity = 1.45 + state.screenFlash * 1.1;
+          }
+        } else {
+          this.accentLight.color.set(pal.accent);
+          this.accentLight.intensity = (pal.extreme ? 24 : 18) + state.screenFlash * 28;
+          if (this.trackRailGlowMat) {
+            this.trackRailGlowMat.emissiveIntensity = (pal.extreme ? 1.45 : 0.95) + state.screenFlash * 0.9;
+          }
+        }
+
+        // 4. Animate extreme 3D skybox backdrops smoothly (throttled for crisp 60fps)
+        const isAnimBg =
+          state.activeBgKey === 'prism_strobe' ||
+          state.activeBgKey === 'hyper_warp' ||
+          state.activeBgKey === 'toxic_reactor' ||
+          state.activeBgKey === 'crimson_matrix' ||
+          state.activeBgKey === 'cryo_storm' ||
+          state.activeBgKey === 'supernova';
+        const bgInterval = isSoftwareGl ? 0.45 : 0.1;
+        if (isAnimBg && state.elapsed - this.lastBgAnimTime >= bgInterval) {
+          this.lastBgAnimTime = state.elapsed;
+          drawThemedBackground(this.backdropCtx, 512, 768, state.activeBgKey, state.camY, state.elapsed);
+          this.backdropTex.needsUpdate = true;
+        }
+      }
+
       projectToScreen(mx, my, speed = 12) {
         if (!this.available || this.contextLost) return null;
         if (state.mode === '3d-track') {
@@ -8004,7 +8816,7 @@
     }
 
     /* =========================================================================
-       SMART FLOATING PLAYER LABEL OVERLAY
+       SMART FLOATING PLAYER LABEL & SCREEN-SPACE SPECIAL FX OVERLAY
        ========================================================================= */
     const labelCanvas = document.getElementById('labelCanvas');
     const labelCtx = labelCanvas.getContext('2d');
@@ -8016,11 +8828,65 @@
       labelCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
+    function renderScreenVfx(ctx, w, h) {
+      const pal = PALETTES[state.activePaletteKey];
+      const prismOn = Boolean(pal.prismCycle) || state.overdriveTimer > 0 || state.fxMode === 'overdrive';
+
+      // 1. Kinetic Radial Warp Speedlines around viewport edges
+      if (state.speedlineIntensity > 0.04) {
+        const cx = w * 0.5;
+        const cy = h * 0.46;
+        const maxR = Math.hypot(w, h) * 0.64;
+        const lineCount = state.fxMode === 'overdrive' || state.overdriveTimer > 0 ? 34 : 24;
+        ctx.save();
+        for (let i = 0; i < lineCount; i++) {
+          const ang = (i / lineCount) * Math.PI * 2 + Math.sin(state.elapsed * 2.2 + i) * 0.04;
+          const phase = ((state.elapsed * 3.8 + i * 0.31) % 1);
+          const innerR = lerp(maxR * 0.56, maxR * 0.36, state.speedlineIntensity) + phase * 36;
+          const outerR = maxR * 1.08;
+          ctx.strokeStyle = prismOn
+            ? `hsla(${(state.elapsed * 260 + i * 24) % 360}, 100%, 66%, ${(state.speedlineIntensity * 0.48 * (1 - phase * 0.5)).toFixed(2)})`
+            : pal.accent;
+          if (!prismOn) ctx.globalAlpha = state.speedlineIntensity * 0.36 * (1 - phase * 0.5);
+          else ctx.globalAlpha = 1;
+          ctx.lineWidth = 1.4 + (i % 3) * 0.85;
+          ctx.beginPath();
+          ctx.moveTo(cx + Math.cos(ang) * innerR, cy + Math.sin(ang) * innerR);
+          ctx.lineTo(cx + Math.cos(ang) * outerR, cy + Math.sin(ang) * outerR);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // 2. Color-Matched Impact Flash Edge Vignette
+      if (state.screenFlash > 0.02) {
+        ctx.save();
+        const vg = ctx.createRadialGradient(w * 0.5, h * 0.5, Math.min(w, h) * 0.24, w * 0.5, h * 0.5, Math.max(w, h) * 0.72);
+        vg.addColorStop(0, 'rgba(0,0,0,0)');
+        vg.addColorStop(1, state.screenFlashColor || pal.accent);
+        ctx.globalAlpha = clamp(state.screenFlash * 0.55, 0, 0.52);
+        ctx.fillStyle = vg;
+        ctx.fillRect(0, 0, w, h);
+        ctx.restore();
+      }
+
+      // 3. Prism Overdrive Neon Edge Pulse
+      if (state.overdriveTimer > 0) {
+        ctx.save();
+        const hue = (state.elapsed * 300) % 360;
+        ctx.strokeStyle = `hsla(${hue}, 100%, 62%, 0.75)`;
+        ctx.lineWidth = 5;
+        ctx.strokeRect(2.5, 2.5, w - 5, h - 5);
+        ctx.restore();
+      }
+    }
+
     function renderLabels() {
       const ctx = labelCtx;
       const w = state.stageW;
       const h = state.stageH;
       ctx.clearRect(0, 0, w, h);
+      renderScreenVfx(ctx, w, h);
       if (!state.marbles.length) return;
 
       const baseScale = (w / WORLD_W) * state.camZoom;
@@ -8545,6 +9411,10 @@
         state.finishedOrder = [];
         state.sortedMarbles = [];
         state.particles = [];
+        state.shockwaves = [];
+        state.bolts = [];
+        state.screenFlash = 0;
+        state.fovKick = 0;
         state.gateOpenProgress = 0;
         for (const g of state.track.gates) {
           Body.setPosition(g.body, { x: g.closedX, y: g.body.position.y });
@@ -8785,6 +9655,14 @@
         return handleTikTokEvent('shake', { nickname: sender || 'Chat' });
       }
 
+      if (cmd === '!storm' || cmd === '!lightning' || cmd === '!zap') {
+        return handleTikTokEvent('storm', { nickname: sender || 'Chat' });
+      }
+
+      if (cmd === '!overdrive' || cmd === '!rave' || cmd === '!hyper') {
+        return handleTikTokEvent('overdrive', { nickname: sender || 'Chat' });
+      }
+
       if (cmd === '!gift' || cmd === '!skin') {
         const mention = findMention();
         const nonMention = args.filter((a) => !a.startsWith('@'));
@@ -8921,6 +9799,8 @@
         });
         target.boostTimer = Math.max(target.boostTimer, 2.4);
         spawnBurst(target.body.position.x, target.body.position.y, pal.boostGlow, 22, 6.0, 'spark');
+        spawnShockwave(target.body.position.x, target.body.position.y, pal.boostGlow, 125, 0.4, 4);
+        triggerScreenFlash(pal.boostGlow, 0.2, 4.2);
         audio.boost();
         showToast(`Turbo Boost — ${target.name}`);
         return true;
@@ -8935,6 +9815,7 @@
         const dur = clamp(Number(data.duration) || 6.5, 2, 16);
         target.shieldTimer = Math.max(target.shieldTimer, dur);
         spawnBurst(target.body.position.x, target.body.position.y, '#38bdf8', 22, 5.2, 'spark');
+        spawnShockwave(target.body.position.x, target.body.position.y, '#38bdf8', 110, 0.38, 3.8);
         audio.shield();
         showToast(`Aegis Shield (${dur.toFixed(0)}s) — ${target.name}`);
         return true;
@@ -8963,35 +9844,42 @@
                 x: other.body.velocity.x + (dx / dist) * str,
                 y: other.body.velocity.y + (dy / dist) * str - 2.5,
               });
+              spawnLightningBolt(tx, ty, other.body.position.x, other.body.position.y, '#ff006e', 0.25);
             }
           }
           Body.setVelocity(target.body, { x: target.body.velocity.x * 0.6, y: Math.max(target.body.velocity.y, 6) + 6 });
           target.chaosKind = 'shockwave';
           target.chaosTimer = 2.6;
-          state.shake = Math.min(18, state.shake + 8);
-          spawnBurst(tx, ty, '#f43f5e', 28, 7.5, 'spark');
+          state.shake = Math.min(18, state.shake + 9);
+          spawnBurst(tx, ty, '#f43f5e', 30, 8.0, 'spark');
+          spawnShockwave(tx, ty, '#ff006e', 220, 0.55, 5.5);
+          triggerScreenFlash('#ff006e', 0.36, 6.2);
           showToast(`Chaos Shockwave — ${target.name}`);
         } else if (mod === 'hyperbounce') {
           target.chaosKind = 'hyperbounce';
           target.chaosTimer = 5.5;
           Body.setVelocity(target.body, { x: rand(-6, 6), y: target.body.velocity.y + 5 });
           spawnBurst(tx, ty, '#fb7185', 22, 6.2, 'spark');
+          spawnShockwave(tx, ty, '#fb7185', 130, 0.42, 4);
           showToast(`Chaos Hyper-Bounce — ${target.name}`);
         } else if (mod === 'vortex') {
           target.chaosKind = 'vortex';
           target.chaosTimer = 5.0;
           spawnBurst(tx, ty, '#c084fc', 24, 5.8, 'spark');
+          spawnShockwave(tx, ty, '#c084fc', 175, 0.5, 4.5);
           showToast(`Chaos Gravity Vortex — ${target.name}`);
         } else {
           // Phase warp forward along the track safely above finish line
           const ny = Math.min(state.track.finishY - 70, ty + 115);
           const nx = clamp(tx + rand(-55, 55), INNER_L + 28, INNER_R - 28);
           spawnBurst(tx, ty, '#f43f5e', 16, 4.8, 'spark');
+          spawnLightningBolt(tx, ty, nx, ny, '#e879f9', 0.3);
           Body.setPosition(target.body, { x: nx, y: ny });
           Body.setVelocity(target.body, { x: rand(-2, 2), y: Math.max(target.body.velocity.y, 7) });
           target.chaosKind = 'phase';
           target.chaosTimer = 2.2;
           spawnBurst(nx, ny, '#e879f9', 22, 6.0, 'spark');
+          spawnShockwave(nx, ny, '#e879f9', 135, 0.42, 4);
           showToast(`Chaos Phase Warp — ${target.name}`);
         }
         audio.chaos();
@@ -9023,6 +9911,7 @@
         if (r3d.available) r3d.applyMarbleSkinMesh(target);
         const burstCol = skinDef.trailColor === 'rainbow' ? '#f472b6' : (skinDef.trailColor || target.color);
         spawnBurst(target.body.position.x, target.body.position.y, burstCol, 24, 5.8, 'spark');
+        spawnShockwave(target.body.position.x, target.body.position.y, burstCol, 125, 0.42, 4);
         audio.giftUpgrade();
         showToast(`${skinDef.label} Skin Unlocked — ${target.name}`);
         lastHudUpdate = 0;
@@ -9040,9 +9929,57 @@
           });
         }
         state.shake = Math.min(18, state.shake + 12 * inten);
+        triggerScreenFlash(pal.accent, 0.25, 4.0);
         audio.shake();
         const sender = sanitizeNickname(data.nickname || data.displayName || data.username);
         showToast(sender ? `Track Shake by ${sender}` : 'Track Shake — Chaos!');
+        return true;
+      }
+
+      if (type === 'storm') {
+        const active = state.sortedMarbles.filter((m) => !m.finished);
+        const targets = active.slice(0, Math.min(8, active.length));
+        const boltColor = pal.extreme ? pal.wallEdge : '#00f5ff';
+        for (const m of targets) {
+          const mx = m.body.position.x;
+          const my = m.body.position.y;
+          spawnLightningBolt(clamp(mx + rand(-180, 180), INNER_L + 10, INNER_R - 10), my - rand(140, 240), mx, my, boltColor, 0.32);
+          spawnShockwave(mx, my, boltColor, 145, 0.46, 4.5);
+          spawnBurst(mx, my, '#ffffff', 16, 6.2, 'spark');
+          Body.setVelocity(m.body, {
+            x: clamp(m.body.velocity.x + rand(-5.5, 5.5), -14, 14),
+            y: Math.max(m.body.velocity.y, 7) + rand(2.5, 6.5),
+          });
+          m.boostTimer = Math.max(m.boostTimer, 1.5);
+        }
+        state.shake = Math.min(20, state.shake + 13);
+        triggerScreenFlash(boltColor, 0.48, 7.5);
+        audio.chaos();
+        const sender = sanitizeNickname(data.nickname || data.displayName || data.username);
+        showToast(sender ? `Lightning Storm by ${sender}!` : 'Lightning Storm Unleashed!');
+        return true;
+      }
+
+      if (type === 'overdrive') {
+        state.overdriveTimer = Math.max(state.overdriveTimer, 8.0);
+        const active = state.sortedMarbles.filter((m) => !m.finished);
+        const topPack = active.slice(0, Math.min(10, active.length));
+        for (let i = 0; i < topPack.length; i++) {
+          const m = topPack[i];
+          const col = `hsl(${(i * 42 + state.elapsed * 200) % 360}, 100%, 62%)`;
+          m.boostTimer = Math.max(m.boostTimer, 3.2);
+          Body.setVelocity(m.body, {
+            x: m.body.velocity.x,
+            y: Math.max(m.body.velocity.y, 8) + 6.5,
+          });
+          spawnShockwave(m.body.position.x, m.body.position.y, col, 165, 0.5, 4.5);
+          spawnBurst(m.body.position.x, m.body.position.y, col, 18, 6.8, 'spark');
+        }
+        state.shake = Math.min(18, state.shake + 10);
+        triggerScreenFlash('#ff00e5', 0.52, 9.0);
+        audio.fanfare();
+        const sender = sanitizeNickname(data.nickname || data.displayName || data.username);
+        showToast(sender ? `PRISM OVERDRIVE by ${sender}!` : 'PRISM OVERDRIVE (8s)!');
         return true;
       }
 
@@ -9309,6 +10246,28 @@
     });
     document.getElementById('simShakeBtn').addEventListener('click', () => {
       handleTikTokEvent('shake', { nickname: pick(SAMPLE_NAMES) });
+    });
+    document.getElementById('simStormBtn').addEventListener('click', () => {
+      handleTikTokEvent('storm', { nickname: pick(SAMPLE_NAMES) });
+    });
+    document.getElementById('simOverdriveBtn').addEventListener('click', () => {
+      handleTikTokEvent('overdrive', { nickname: pick(SAMPLE_NAMES) });
+    });
+    document.querySelectorAll('[data-fx]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        audio.unlock();
+        const fx = btn.dataset.fx || 'extreme';
+        state.fxMode = fx;
+        document.querySelectorAll('[data-fx]').forEach((b) => b.classList.toggle('active', b === btn));
+        const fxMeta = document.getElementById('fxModeMeta');
+        if (fxMeta) fxMeta.textContent = fx === 'overdrive' ? 'Overdrive' : fx === 'extreme' ? 'Extreme' : 'Normal';
+        if (fx === 'overdrive') {
+          triggerScreenFlash(PALETTES[state.activePaletteKey].accent, 0.36, 5.5);
+          showToast('Special FX: OVERDRIVE');
+        } else {
+          showToast(`Special FX: ${fx === 'extreme' ? 'Extreme' : 'Normal'}`);
+        }
+      });
     });
     document.getElementById('applyGiftSkinBtn').addEventListener('click', () => {
       handleTikTokEvent('gift', { skin: giftSkinSelect.value, targetMode: powerTargetSelect.value });
