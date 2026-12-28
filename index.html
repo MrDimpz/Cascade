@@ -2388,7 +2388,7 @@
                 <button type="button" class="btn compact danger" id="ttDisconnectBtn" style="display:none;flex:0 0 auto;padding:0 10px;">Disconnect</button>
               </form>
               <div class="tt-test-note" id="ttTestNote">
-                Test Room streams simulated TikTok viewers (by nickname), !join commands, gifts, and likes without going live.
+                Test Room streams simulated TikTok viewers (by nickname), live chat messages, quiz answers, gifts, and likes without going live.
               </div>
               <div class="tt-test-note" id="ttRelayNote">
                 Webhook Relay listens for TikFinity / EulerStream / local bridge webhooks with zero sign-server rate limits.
@@ -2401,10 +2401,9 @@
                   <button type="button" class="btn compact" id="ttFallbackTestBtn">Test Room</button>
                 </div>
               </div>
-              <label class="tt-switch-row">
-                <span class="tt-switch-label">Auto-Join Chatters (Nickname)</span>
-                <input type="checkbox" class="switch-input" id="ttAutoJoinToggle" checked />
-              </label>
+              <div class="tt-switch-row">
+                <span class="tt-switch-label">Anyone who chats enters automatically · Quiz answers earn boosts</span>
+              </div>
               <div class="tt-feed" id="ttLiveFeed" aria-live="polite">
                 <div class="tt-feed-empty">Connect a TikTok LIVE handle, Webhook Relay, or Test Room to stream viewer nicknames into the race.</div>
               </div>
@@ -2510,7 +2509,9 @@
             <button type="button" class="btn compact" id="skipQuizBtn">Drop Now</button>
           </div>
           <div class="quiz-perk-legend" aria-label="Quiz score race advantages">
-            <div class="quiz-perk-line"><span class="quiz-perk-score">3–4/10</span><span>Front-Half Grid + 1.2s Launch</span></div>
+            <div class="quiz-perk-line"><span class="quiz-perk-score">Played</span><span>0.4s Quiz Entry Boost</span></div>
+            <div class="quiz-perk-line"><span class="quiz-perk-score">1–2/10</span><span>0.8s Launch Boost</span></div>
+            <div class="quiz-perk-line"><span class="quiz-perk-score">3–4/10</span><span>Front-Half Grid + 1.4s Launch</span></div>
             <div class="quiz-perk-line"><span class="quiz-perk-score">5–6/10</span><span>Front Row + 2.5s Turbo Boost</span></div>
             <div class="quiz-perk-line"><span class="quiz-perk-score">7–8/10</span><span>Pole Row + 3.5s Turbo + Shield</span></div>
             <div class="quiz-perk-line"><span class="quiz-perk-score">9–10/10</span><span>Center Pole + 5s Turbo + Edge</span></div>
@@ -2656,10 +2657,10 @@
             </div>
           </div>
           <div class="field">
-            <button type="button" class="btn compact" id="simJoinBtn" style="width:100%;">Simulate !join (Random Viewer)</button>
+            <button type="button" class="btn compact" id="simJoinBtn" style="width:100%;">Simulate Viewer Chat (Enter Race)</button>
           </div>
           <div class="api-note">
-            Commands: !join, !boost, !shield, !chaos, !gift galaxy, !skin gold<br />
+            Any chat enters the race · Commands: !boost, !shield, !chaos, !gift galaxy, !skin gold<br />
             Hook: window.onTikTokEvent('chat'|'boost'|'shield'|'chaos'|'gift'|'skin'|'join'|'shake', data)
           </div>
         </section>
@@ -4261,6 +4262,7 @@
         chaosTimer: 0,
         chaosKind: '',
         quizScore: 0,
+        quizParticipated: false,
         quizTier: 0,
         gmEdgeTimer: 0,
         rollX: rand(0, Math.PI * 2),
@@ -4280,11 +4282,15 @@
       const startX = INNER_L + 28;
       const span = INNER_W - 56;
       const stepX = span / (cols - 1);
-      const hasQuizSeeding = state.roster.some((r) => Number(r.quizScore || 0) > 0);
-      // Shuffle first for fair tie-breaking, then seed front/pole rows by quizScore desc when quiz was played
+      const hasQuizSeeding = state.roster.some((r) => Number(r.quizScore || 0) > 0 || Boolean(r.quizParticipated));
+      // Shuffle first for fair tie-breaking, then seed front/pole rows by quizScore desc (then participation)
       const indices = state.roster.map((_, i) => i).sort(() => Math.random() - 0.5);
       if (hasQuizSeeding) {
-        indices.sort((a, b) => Number(state.roster[b].quizScore || 0) - Number(state.roster[a].quizScore || 0));
+        indices.sort((a, b) => {
+          const scoreDiff = Number(state.roster[b].quizScore || 0) - Number(state.roster[a].quizScore || 0);
+          if (scoreDiff !== 0) return scoreDiff;
+          return (state.roster[b].quizParticipated ? 1 : 0) - (state.roster[a].quizParticipated ? 1 : 0);
+        });
       }
       indices.forEach((ri, idx) => {
         const entry = state.roster[ri];
@@ -4313,6 +4319,7 @@
           entry.uniqueId || '',
         );
         m.quizScore = Number(entry.quizScore || 0);
+        m.quizParticipated = Boolean(entry.quizParticipated);
         m.quizTier = m.quizScore >= 9 ? 4 : m.quizScore >= 7 ? 3 : m.quizScore >= 5 ? 2 : m.quizScore >= 3 ? 1 : 0;
       });
       pickRandomSpotlight(true);
@@ -8515,6 +8522,7 @@
       if (!preserveQuizScores) {
         for (const r of state.roster) {
           r.quizScore = 0;
+          r.quizParticipated = false;
         }
       }
       state.raceState = 'idle';
@@ -8730,8 +8738,11 @@
         return mention ? sanitizeNickname(mention) : '';
       };
 
+      // Legacy !join is no longer required (any chat message enters automatically),
+      // but handle it gracefully without an error if a viewer still types it.
       if (cmd === '!join') {
-        let rawName = args[0] || sender || `${pick(['Sky', 'Neo', 'Rex', 'Lux', 'Zeph', 'Faye', 'Koda', 'Echo'])}${randInt(10, 99)}`;
+        let rawName = args[0] || sender || '';
+        if (!rawName) return true;
         let skinArg = args[1] || '';
         if (rawName.includes(':')) {
           const parsed = parseRosterLine(rawName);
@@ -8741,10 +8752,11 @@
               uniqueId: senderUniqueId,
               skin: parsed.skin,
               tier: parsed.tier,
+              isHuman: true,
             });
           }
         }
-        return handleTikTokEvent('join', { nickname: rawName, uniqueId: senderUniqueId, skin: skinArg });
+        return handleTikTokEvent('join', { nickname: rawName, uniqueId: senderUniqueId, skin: skinArg, isHuman: true });
       }
 
       if (cmd === '!boost' || cmd === '!turbo') {
@@ -8791,9 +8803,31 @@
       return false;
     }
 
+    function ensureChatterEntered(nickname, uniqueId = '') {
+      const cleanName = sanitizeNickname(nickname);
+      const cleanUid = String(uniqueId || '').trim().replace(/^@+/, '');
+      if (!cleanName) return false;
+      const existingRoster = state.roster.find(
+        (r) =>
+          (cleanUid && r.uniqueId && r.uniqueId.toLowerCase() === cleanUid.toLowerCase()) ||
+          r.name.toLowerCase() === cleanName.toLowerCase(),
+      );
+      if (existingRoster) {
+        existingRoster.isHuman = true;
+        return true;
+      }
+      const existingMarble = state.marbles.find(
+        (m) =>
+          (cleanUid && m.uniqueId && m.uniqueId.toLowerCase() === cleanUid.toLowerCase()) ||
+          m.name.toLowerCase() === cleanName.toLowerCase(),
+      );
+      if (existingMarble) return true;
+      return handleTikTokEvent('join', { nickname: cleanName, uniqueId: cleanUid, isHuman: true });
+    }
+
     /**
      * Public hook for external TikTok Live bridges (e.g. MP-WebApp bridge, TikFinity, EulerStream).
-     * Prefers viewer TikTok nicknames over handles.
+     * Prefers viewer TikTok nicknames over handles. Anyone who chats is entered automatically.
      */
     function handleTikTokEvent(type, data = {}) {
       audio.unlock();
@@ -8802,16 +8836,23 @@
       if (type === 'chat') {
         const senderNick = sanitizeNickname(data.nickname || data.displayName || data.username || '');
         const senderUid = String(data.uniqueId || '').trim().replace(/^@+/, '');
-        const msg = data.message || data.comment || data.text || '';
+        const msg = String(data.message || data.comment || data.text || '').trim();
+        if (senderNick) {
+          ensureChatterEntered(senderNick, senderUid);
+        }
         if (typeof tryHandleQuizAnswerFromText === 'function' && tryHandleQuizAnswerFromText(senderNick, senderUid, msg)) {
           return true;
         }
-        return parseAndExecuteChatCommand(msg, senderNick, senderUid);
+        if (msg.startsWith('!')) {
+          return parseAndExecuteChatCommand(msg, senderNick, senderUid);
+        }
+        return Boolean(senderNick);
       }
 
       if (type === 'join') {
         const nickname = sanitizeNickname(data.nickname || data.displayName || data.username) || `Viewer ${randInt(100, 999)}`;
         const uniqueId = String(data.uniqueId || '').trim().replace(/^@+/, '');
+        const isHuman = data.isHuman !== false;
         // Avoid duplicate marble if this viewer already joined
         const existing = state.marbles.find(
           (m) =>
@@ -8819,6 +8860,12 @@
             m.name.toLowerCase() === nickname.toLowerCase(),
         );
         if (existing) {
+          const rEntry = state.roster.find(
+            (r) =>
+              (uniqueId && r.uniqueId && r.uniqueId.toLowerCase() === uniqueId.toLowerCase()) ||
+              r.name.toLowerCase() === nickname.toLowerCase(),
+          );
+          if (rEntry && isHuman) rEntry.isHuman = true;
           if (data.skin && data.skin !== 'standard') {
             handleTikTokEvent('skin', { nickname: existing.name, uniqueId: existing.uniqueId, skin: data.skin });
           }
@@ -8832,7 +8879,16 @@
         const skinDef = MARBLE_SKINS[skinKey];
         const tier = data.tier || skinDef.tier || 'viewer';
         const color = data.color || pick(pal.marbles);
-        state.roster.push({ name: nickname, uniqueId, color, skin: skinKey, tier });
+        state.roster.push({
+          name: nickname,
+          uniqueId,
+          color,
+          skin: skinKey,
+          tier,
+          isHuman,
+          quizScore: 0,
+          quizParticipated: false,
+        });
 
         let sx = rand(INNER_L + 40, INNER_R - 40);
         let sy = -110;
@@ -8844,7 +8900,7 @@
         if (r3d.available) r3d.ensureMarbleMesh(m);
         spawnBurst(sx, sy, m.color, 14, 3.8, 'spark');
         const badgeTag = skinDef.badge ? ` [${skinDef.badge}]` : '';
-        showToast(`!join — ${nickname}${badgeTag} entered the race`);
+        showToast(`${nickname}${badgeTag} entered the race`);
         lastHudUpdate = 0;
         updateHud();
         const lookupKeys = [uniqueId, nickname].filter(Boolean);
@@ -9456,7 +9512,6 @@
     const ttErrorActions = document.getElementById('ttErrorActions');
     const ttFallbackRelayBtn = document.getElementById('ttFallbackRelayBtn');
     const ttFallbackTestBtn = document.getElementById('ttFallbackTestBtn');
-    const ttAutoJoinToggle = document.getElementById('ttAutoJoinToggle');
     const ttLiveFeed = document.getElementById('ttLiveFeed');
 
     if (ttRelayEndpointText) {
@@ -9699,20 +9754,13 @@
         const comment = String(ev.comment || '').trim();
         if (!comment) return;
         pushTikTokFeedItem('chat', nickname, comment);
+        // Anyone who talks in chat is entered into the race automatically (no !join needed)
+        ensureChatterEntered(nickname, uniqueId);
         if (typeof tryHandleQuizAnswerFromText === 'function' && tryHandleQuizAnswerFromText(nickname, uniqueId, comment)) {
           return;
         }
         if (comment.startsWith('!')) {
           handleTikTokEvent('chat', { message: comment, nickname, uniqueId });
-        } else if (ttAutoJoinToggle.checked) {
-          const alreadyIn = state.marbles.some(
-            (m) =>
-              (uniqueId && m.uniqueId && m.uniqueId.toLowerCase() === uniqueId.toLowerCase()) ||
-              m.name.toLowerCase() === nickname.toLowerCase(),
-          );
-          if (!alreadyIn) {
-            handleTikTokEvent('join', { nickname, uniqueId });
-          }
         }
       } else if (ev.type === 'gift') {
         const giftName = sanitizeNickname(ev.giftName || 'Gift') || 'Gift';
@@ -9874,11 +9922,13 @@
       botSkills: new Map(),
     };
 
-    function describeQuizPerk(score) {
+    function describeQuizPerk(score, participated = false) {
       if (score >= 9) return 'Pole + 5s Turbo + Edge';
       if (score >= 7) return 'Pole + 3.5s Turbo + Shield';
       if (score >= 5) return 'Front Row + 2.5s Turbo';
-      if (score >= 3) return 'Front Half + 1.2s Boost';
+      if (score >= 3) return 'Front Half + 1.4s Boost';
+      if (score >= 1) return '0.8s Launch Boost';
+      if (participated) return '0.4s Quiz Entry Boost';
       return 'Standard Grid';
     }
 
@@ -9912,7 +9962,7 @@
       const key = quizPlayerKey(cleanName, uniqueId);
       let rec = quizState.scores.get(key);
       if (!rec) {
-        rec = { name: cleanName, uniqueId: String(uniqueId || '').trim(), score: 0, isHuman };
+        rec = { name: cleanName, uniqueId: String(uniqueId || '').trim(), score: 0, isHuman, participated: false };
         quizState.scores.set(key, rec);
       } else {
         if (isHuman) rec.isHuman = true;
@@ -9923,6 +9973,7 @@
 
     function renderQuizLeaders() {
       const ranked = Array.from(quizState.scores.values())
+        .filter((entry) => entry.participated || entry.score > 0)
         .sort((a, b) => b.score - a.score || (b.isHuman ? 1 : 0) - (a.isHuman ? 1 : 0))
         .slice(0, 3);
       quizLeaderRows.textContent = '';
@@ -9940,7 +9991,7 @@
           nm.textContent = `#${idx + 1} ${entry.name} (${entry.score}/${quizState.questions.length || 10})`;
           const pk = document.createElement('span');
           pk.className = 'quiz-leader-perk';
-          pk.textContent = describeQuizPerk(entry.score);
+          pk.textContent = describeQuizPerk(entry.score, entry.participated);
           row.append(nm, pk);
           quizLeaderRows.appendChild(row);
         });
@@ -9957,19 +10008,13 @@
       const cleanName = sanitizeNickname(nickname) || 'Viewer';
       const cleanUid = String(uniqueId || '').trim().replace(/^@+/, '');
 
-      // Auto-join human TikTok viewers into the race roster if not already present
+      // Ensure human TikTok viewers who answer the quiz are entered in the race roster
       if (isHuman && state.roster.length < MAX_PLAYERS) {
-        const exists = state.roster.some(
-          (r) =>
-            (cleanUid && r.uniqueId && r.uniqueId.toLowerCase() === cleanUid.toLowerCase()) ||
-            r.name.toLowerCase() === cleanName.toLowerCase(),
-        );
-        if (!exists) {
-          handleTikTokEvent('join', { nickname: cleanName, uniqueId: cleanUid });
-        }
+        ensureChatterEntered(cleanName, cleanUid);
       }
 
-      const { key } = ensureQuizScoreEntry(cleanName, cleanUid, isHuman);
+      const { key, rec } = ensureQuizScoreEntry(cleanName, cleanUid, isHuman);
+      rec.participated = true;
       if (quizState.roundAnswers.has(key)) return true; // Lock first answer per question
       quizState.roundAnswers.set(key, optionIndex);
 
@@ -10071,10 +10116,11 @@
       const hostKey = quizPlayerKey(host.name, host.uniqueId);
 
       for (const r of state.roster) {
+        if (r.isHuman) continue; // Real chatters only score & earn boosts if they participate in the quiz
         const key = quizPlayerKey(r.name, r.uniqueId || '');
         if (key === hostKey || quizState.roundAnswers.has(key)) continue;
         const existing = quizState.scores.get(key);
-        if (existing && existing.isHuman) continue; // Real viewers answer themselves
+        if (existing && existing.isHuman) continue;
 
         let skill = quizState.botSkills.get(key);
         if (typeof skill !== 'number') {
@@ -10086,7 +10132,8 @@
         const choice = correct
           ? q.answerIndex
           : (q.answerIndex + 1 + Math.floor(Math.random() * 3)) % 4;
-        ensureQuizScoreEntry(r.name, r.uniqueId || '', false);
+        const { rec } = ensureQuizScoreEntry(r.name, r.uniqueId || '', false);
+        rec.participated = true;
         quizState.roundAnswers.set(key, choice);
       }
     }
@@ -10096,6 +10143,7 @@
         const key = quizPlayerKey(r.name, r.uniqueId || '');
         const rec = quizState.scores.get(key);
         r.quizScore = rec ? rec.score : 0;
+        r.quizParticipated = Boolean(rec && rec.participated);
       }
     }
 
@@ -10166,7 +10214,7 @@
       const catKey = String(q.category || '').toLowerCase();
       quizCategoryLabel.textContent = catMap[catKey] || q.category || 'Trivia';
       quizQuestionText.textContent = q.question;
-      quizChatPrompt.textContent = 'Chat: Type A, B, C, or D (or answer word)';
+      quizChatPrompt.textContent = 'Any chat enters the race · Answer A, B, C, or D (or word) to earn boosts';
       quizNextBtn.textContent = 'Reveal Answer';
       quizSkipRaceBtn.textContent = 'Skip to Race';
 
@@ -10209,6 +10257,7 @@
       quizSummaryList.textContent = '';
 
       const top5 = [...state.roster]
+        .filter((r) => Boolean(r.quizParticipated) || Number(r.quizScore || 0) > 0)
         .sort((a, b) => Number(b.quizScore || 0) - Number(a.quizScore || 0))
         .slice(0, 5);
       top5.forEach((r, idx) => {
@@ -10219,7 +10268,7 @@
         left.textContent = `#${idx + 1} ${r.name} · ${r.quizScore || 0}/${quizState.questions.length || 10}`;
         const right = document.createElement('span');
         right.className = 'quiz-leader-perk';
-        right.textContent = describeQuizPerk(r.quizScore || 0);
+        right.textContent = describeQuizPerk(r.quizScore || 0, Boolean(r.quizParticipated));
         row.append(left, right);
         quizSummaryList.appendChild(row);
       });
@@ -10255,14 +10304,14 @@
     }
 
     function finishQuizAndLaunchRace() {
-      const hadScores = Array.from(quizState.scores.values()).some((s) => s.score > 0);
+      const hadQuizActivity = Array.from(quizState.scores.values()).some((s) => s.score > 0 || s.participated);
       syncQuizScoresToRoster();
       clearQuizTimers();
       quizState.active = false;
       quizState.phase = 'idle';
       quizState.completedForRace = state.raceNumber;
       quizOverlay.classList.remove('visible');
-      if (hadScores && state.raceState === 'idle') {
+      if (hadQuizActivity && state.raceState === 'idle') {
         setupNewRace(false, true);
       }
       startRace(true);
@@ -10273,7 +10322,8 @@
       let poleLeader = null;
       for (const m of state.marbles) {
         const sc = Number(m.quizScore || 0);
-        if (sc < 3) continue;
+        const participated = Boolean(m.quizParticipated);
+        if (!participated && sc <= 0) continue;
         boostedCount += 1;
         if (!poleLeader || sc > poleLeader.quizScore) poleLeader = m;
 
@@ -10291,9 +10341,15 @@
         } else if (sc >= 5) {
           m.boostTimer = Math.max(m.boostTimer, 2.5);
           Body.setVelocity(m.body, { x: m.body.velocity.x, y: Math.max(m.body.velocity.y, 7.8) });
-        } else {
-          m.boostTimer = Math.max(m.boostTimer, 1.2);
+        } else if (sc >= 3) {
+          m.boostTimer = Math.max(m.boostTimer, 1.4);
           Body.setVelocity(m.body, { x: m.body.velocity.x, y: Math.max(m.body.velocity.y, 6.2) });
+        } else if (sc >= 1) {
+          m.boostTimer = Math.max(m.boostTimer, 0.8);
+          Body.setVelocity(m.body, { x: m.body.velocity.x, y: Math.max(m.body.velocity.y, 4.8) });
+        } else if (participated) {
+          m.boostTimer = Math.max(m.boostTimer, 0.4);
+          Body.setVelocity(m.body, { x: m.body.velocity.x, y: Math.max(m.body.velocity.y, 3.6) });
         }
       }
       if (boostedCount > 0 && poleLeader) {
@@ -10324,7 +10380,8 @@
 
       for (const r of state.roster) {
         r.quizScore = 0;
-        ensureQuizScoreEntry(r.name, r.uniqueId || '', false);
+        r.quizParticipated = false;
+        ensureQuizScoreEntry(r.name, r.uniqueId || '', Boolean(r.isHuman));
       }
       const host = getHostPlayerIdentity();
       ensureQuizScoreEntry(host.name, host.uniqueId, true);

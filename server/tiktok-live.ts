@@ -108,7 +108,7 @@ const TEST_PERSONAS = [
 ];
 
 const TEST_MESSAGES = [
-  '!join',
+  'Hey everyone! Ready to race!',
   'A',
   'B',
   'C',
@@ -118,7 +118,7 @@ const TEST_MESSAGES = [
   '!chaos',
   'Let’s go!! Drop my marble!',
   'Cheering for #1!',
-  '!join',
+  'Put me on the track!',
 ];
 
 const TEST_GIFTS = [
@@ -482,7 +482,7 @@ export async function connectTikTokSession(params: {
       type: 'chat',
       uniqueId: starter.uniqueId,
       nickname: starter.nickname,
-      comment: '!join',
+      comment: 'Hey everyone! Ready to race!',
     });
 
     sess.testTimer = setInterval(() => {
