@@ -158,15 +158,27 @@ export function extractNicknameAndUniqueId(raw: any): {
   uniqueId: string;
   nickname: string;
 } {
-  const nested = raw?.user || raw?.userDetails || raw?.author || raw?.sender || {};
+  const inner = raw?.data && typeof raw.data === 'object' ? raw.data : null;
+  const src = inner ? { ...raw, ...inner } : raw || {};
+  const userObj =
+    (src?.user && typeof src.user === 'object' ? src.user : null) ||
+    (src?.userDetails && typeof src.userDetails === 'object' ? src.userDetails : null) ||
+    (src?.author && typeof src.author === 'object' ? src.author : null) ||
+    (src?.sender && typeof src.sender === 'object' ? src.sender : null) ||
+    {};
+  const userStr = typeof src?.user === 'string' ? src.user : '';
+
   const rawUnique = String(
-    raw?.uniqueId ||
-      raw?.username ||
-      nested?.uniqueId ||
-      nested?.displayId ||
-      nested?.username ||
-      raw?.userId ||
-      nested?.userId ||
+    src?.uniqueId ||
+      src?.displayId ||
+      src?.username ||
+      userObj?.displayId ||
+      userObj?.uniqueId ||
+      userObj?.username ||
+      userStr ||
+      src?.userId ||
+      userObj?.id ||
+      userObj?.userId ||
       '',
   )
     .trim()
@@ -174,11 +186,11 @@ export function extractNicknameAndUniqueId(raw: any): {
     .slice(0, 36);
 
   const rawNick = String(
-    raw?.nickname ||
-      raw?.displayName ||
-      nested?.nickname ||
-      nested?.displayName ||
-      nested?.name ||
+    userObj?.nickname ||
+      userObj?.displayName ||
+      userObj?.name ||
+      src?.nickname ||
+      src?.displayName ||
       rawUnique ||
       'Viewer',
   ).trim();
@@ -252,9 +264,18 @@ function classifyTikTokError(
   cleanCreator: string,
   signConfigured: boolean,
 ): { friendly: string; isRateLimit: boolean; retryAfterSec: number } {
-  const errName = String(err?.name || '');
-  const rawMsg = String(err?.message || err || 'Unable to connect to TikTok LIVE.');
-  const statusCode = Number(err?.statusCode || err?.status || err?.response?.statusCode || err?.response?.status || 0);
+  const actual = err?.exception || err?.error || err;
+  const errName = String(actual?.name || err?.name || '');
+  const rawMsg = String(actual?.message || err?.info || err?.message || actual || 'Unable to connect to TikTok LIVE.');
+  const statusCode = Number(
+    actual?.statusCode ||
+      actual?.status ||
+      actual?.response?.statusCode ||
+      actual?.response?.status ||
+      err?.statusCode ||
+      err?.status ||
+      0,
+  );
 
   const isRateLimit =
     statusCode === 429 ||
@@ -615,40 +636,71 @@ export async function connectTikTokSession(params: {
   sess.conn = conn;
   sess.reconnecting = true;
 
+  let lastViewerPushAt = 0;
+
   conn.on(WebcastEvent.CHAT || 'chat', (data: any) => {
     const { uniqueId, nickname } = extractNicknameAndUniqueId(data);
-    const comment = String(data?.comment || data?.text || '').trim().slice(0, 240);
+    // tiktok-live-connector v2.6.0 (proto v3) sends chat text on `data.content` (legacy used `data.comment`)
+    const comment = String(data?.content || data?.comment || data?.text || data?.message || '')
+      .trim()
+      .slice(0, 240);
     if (!comment) return;
+    const msgId = data?.common?.msgId || data?.event?.msgId || data?.msgId;
     pushEvent(sess, {
       type: 'chat',
-      id: data?.common?.msgId ? String(data.common.msgId) : undefined,
+      id: msgId ? String(msgId) : undefined,
       uniqueId,
       nickname,
       comment,
     });
   });
 
+  conn.on(WebcastEvent.EMOTE || 'emote', (data: any) => {
+    const { uniqueId, nickname } = extractNicknameAndUniqueId(data);
+    const emoteLabel =
+      (Array.isArray(data?.emoteList) && data.emoteList.length > 0) || data?.emote
+        ? '[Emote]'
+        : '';
+    if (!emoteLabel) return;
+    const msgId = data?.common?.msgId || data?.event?.msgId;
+    pushEvent(sess, {
+      type: 'chat',
+      id: msgId ? String(msgId) : undefined,
+      uniqueId,
+      nickname,
+      comment: emoteLabel,
+    });
+  });
+
   conn.on(WebcastEvent.GIFT || 'gift', (data: any) => {
     const { uniqueId, nickname } = extractNicknameAndUniqueId(data);
-    const giftType = Number(data?.giftType ?? data?.giftDetails?.giftType ?? 0);
+    const giftType = Number(data?.gift?.type ?? data?.giftType ?? data?.giftDetails?.giftType ?? 0);
+    const isCombo = giftType === 1 || Boolean(data?.gift?.combo);
     const repeatEnd = Boolean(data?.repeatEnd);
-    if (giftType === 1 && !repeatEnd) return;
+    if (isCombo && !repeatEnd) return;
     const giftName = sanitizeNickname(
-      data?.giftName || data?.giftDetails?.giftName || data?.extendedGiftInfo?.name || 'Gift',
+      data?.gift?.name || data?.giftName || data?.giftDetails?.giftName || data?.extendedGiftInfo?.name || 'Gift',
       'Gift',
     );
-    const repeatCount = Math.max(1, Number(data?.repeatCount || 1));
+    const repeatCount = Math.max(1, Number(data?.repeatCount || data?.comboCount || 1));
     const diamondCount = Math.max(
       0,
-      Number(data?.diamondCount ?? data?.giftDetails?.diamondCount ?? data?.extendedGiftInfo?.diamond_count ?? 1),
+      Number(
+        data?.gift?.diamondCount ??
+          data?.diamondCount ??
+          data?.giftDetails?.diamondCount ??
+          data?.extendedGiftInfo?.diamond_count ??
+          1,
+      ),
     );
+    const msgId = data?.common?.msgId || data?.event?.msgId;
     pushEvent(sess, {
       type: 'gift',
-      id: data?.common?.msgId ? String(data.common.msgId) : undefined,
+      id: msgId ? String(msgId) : undefined,
       uniqueId,
       nickname,
       giftName,
-      giftId: Number(data?.giftId || 0),
+      giftId: Number(data?.giftId ?? data?.gift?.id ?? 0),
       repeatCount,
       diamondCount: diamondCount * repeatCount,
       repeatEnd: true,
@@ -661,15 +713,20 @@ export async function connectTikTokSession(params: {
       type: 'like',
       uniqueId,
       nickname,
-      likeCount: Math.max(1, Number(data?.likeCount || 1)),
-      totalLikeCount: Math.max(0, Number(data?.totalLikeCount || 0)),
+      likeCount: Math.max(1, Number(data?.count ?? data?.likeCount ?? 1)),
+      totalLikeCount: Math.max(0, Number(data?.total ?? data?.totalLikeCount ?? 0)),
     });
   });
 
   conn.on(WebcastEvent.ROOM_USER || 'roomUser', (data: any) => {
-    const count = Number(data?.viewerCount ?? data?.viewer_count ?? 0);
-    if (Number.isFinite(count) && count >= 0) {
+    const count = Number(data?.total ?? data?.viewerCount ?? data?.viewer_count ?? 0);
+    if (Number.isFinite(count) && count >= 0 && count !== sess.viewerCount) {
       sess.viewerCount = count;
+      const nowMs = Date.now();
+      if (nowMs - lastViewerPushAt > 2000) {
+        lastViewerPushAt = nowMs;
+        notifySubscribers(sess, 'status');
+      }
     }
   });
 
@@ -725,8 +782,11 @@ export async function connectTikTokSession(params: {
         expiresAt: Date.now() + ROOM_ID_CACHE_TTL_MS,
       });
     }
-    sess.viewerCount = Number(state?.roomInfo?.user_count || 0);
+    sess.viewerCount = Number(
+      state?.roomInfo?.user_count ?? state?.roomInfo?.data?.user_count ?? state?.roomInfo?.viewerCount ?? 0,
+    );
     sess.notice = `Connected live to @${cleanCreator}`;
+    notifySubscribers(sess, 'status');
     return { ok: true, status: buildStatus(sess) };
   } catch (err: any) {
     sess.connectInFlight = false;
@@ -785,34 +845,55 @@ export function ingestTikTokExternalEvent(
     sess.rateLimited = false;
     sess.notice = 'Receiving live events via Webhook Relay.';
   }
-  const { uniqueId, nickname } = extractNicknameAndUniqueId(payload);
-  const rawType = String(payload.type || payload.event || '').toLowerCase();
+  const inner =
+    payload.data && typeof payload.data === 'object'
+      ? (payload.data as Record<string, unknown>)
+      : null;
+  const merged: Record<string, unknown> = inner ? { ...payload, ...inner } : payload;
+  const { uniqueId, nickname } = extractNicknameAndUniqueId(merged);
+  const rawType = String(merged.type || payload.type || payload.event || merged.event || '').toLowerCase();
+  const giftObj = merged.gift && typeof merged.gift === 'object' ? (merged.gift as Record<string, unknown>) : null;
 
-  if (rawType.includes('gift') || payload.giftName || payload.diamondCount) {
-    const giftName = sanitizeNickname(payload.giftName || payload.gift || 'Gift', 'Gift');
+  if (rawType.includes('gift') || merged.giftName || giftObj?.name || merged.diamondCount || giftObj?.diamondCount) {
+    const giftName = sanitizeNickname(
+      giftObj?.name || merged.giftName || (typeof merged.gift === 'string' ? merged.gift : '') || 'Gift',
+      'Gift',
+    );
     return pushEvent(sess, {
       type: 'gift',
       uniqueId,
       nickname,
       giftName,
-      giftId: Number(payload.giftId || 0),
-      repeatCount: Math.max(1, Number(payload.repeatCount || 1)),
-      diamondCount: Math.max(1, Number(payload.diamondCount || 1)),
+      giftId: Number(merged.giftId ?? giftObj?.id ?? 0),
+      repeatCount: Math.max(1, Number(merged.repeatCount || merged.comboCount || 1)),
+      diamondCount: Math.max(1, Number(giftObj?.diamondCount ?? merged.diamondCount ?? 1)),
       repeatEnd: true,
     });
   }
 
-  if (rawType.includes('like') || payload.likeCount) {
+  if (rawType.includes('like') || merged.likeCount || (rawType.includes('like') && merged.count)) {
     return pushEvent(sess, {
       type: 'like',
       uniqueId,
       nickname,
-      likeCount: Math.max(1, Number(payload.likeCount || 1)),
-      totalLikeCount: Math.max(0, Number(payload.totalLikeCount || 0)),
+      likeCount: Math.max(1, Number(merged.likeCount ?? merged.count ?? 1)),
+      totalLikeCount: Math.max(0, Number(merged.totalLikeCount ?? merged.total ?? 0)),
     });
   }
 
-  const comment = String(payload.comment || payload.message || payload.text || '').trim().slice(0, 240);
+  const comment = String(
+    merged.content ||
+      merged.comment ||
+      merged.message ||
+      merged.text ||
+      payload.content ||
+      payload.comment ||
+      payload.message ||
+      payload.text ||
+      '',
+  )
+    .trim()
+    .slice(0, 240);
   if (!comment) return null;
   return pushEvent(sess, {
     type: 'chat',

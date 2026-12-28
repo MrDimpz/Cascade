@@ -1703,13 +1703,14 @@
 
     .tt-feed {
       border-top: 1px solid rgba(230, 190, 90, 0.18);
-      padding-top: 7px;
+      padding-top: 8px;
       display: flex;
       flex-direction: column;
-      gap: 4px;
-      min-height: 54px;
-      max-height: 112px;
+      gap: 6px;
+      min-height: 68px;
+      max-height: 196px;
       overflow-y: auto;
+      padding-right: 2px;
     }
 
     .tt-feed-empty {
@@ -1720,11 +1721,15 @@
 
     .tt-feed-row {
       display: flex;
-      align-items: baseline;
-      gap: 5px;
-      font-size: 11px;
-      line-height: 1.32;
-      color: #e9e2f4;
+      align-items: flex-start;
+      gap: 6px;
+      font-size: 11.5px;
+      line-height: 1.38;
+      color: #f2ecfa;
+      padding: 4px 6px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(230, 190, 90, 0.1);
     }
 
     .tt-feed-tag {
@@ -1734,6 +1739,12 @@
       text-transform: uppercase;
       color: #f6c915;
       flex-shrink: 0;
+      margin-top: 2px;
+      letter-spacing: 0.03em;
+    }
+
+    .tt-feed-tag.joined {
+      color: #4ade80;
     }
 
     .tt-feed-tag.gift {
@@ -1744,22 +1755,21 @@
       color: #38bdf8;
     }
 
+    .tt-feed-content {
+      min-width: 0;
+      flex: 1;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+    }
+
     .tt-feed-nick {
       font-weight: 700;
       color: #ffffff;
-      flex-shrink: 0;
-      max-width: 115px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      margin-right: 5px;
     }
 
     .tt-feed-msg {
-      color: #d6cae7;
-      min-width: 0;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      color: #dfd5ee;
     }
 
     .tt-webhook-note {
@@ -9682,24 +9692,46 @@
     }
 
     function ensureChatterEntered(nickname, uniqueId = '') {
-      const cleanName = sanitizeNickname(nickname);
       const cleanUid = String(uniqueId || '').trim().replace(/^@+/, '');
-      if (!cleanName) return false;
+      const cleanName = sanitizeNickname(nickname) || sanitizeNickname(cleanUid) || 'Viewer';
       const existingRoster = state.roster.find(
         (r) =>
           (cleanUid && r.uniqueId && r.uniqueId.toLowerCase() === cleanUid.toLowerCase()) ||
           r.name.toLowerCase() === cleanName.toLowerCase(),
       );
-      if (existingRoster) {
-        existingRoster.isHuman = true;
-        return true;
-      }
       const existingMarble = state.marbles.find(
         (m) =>
           (cleanUid && m.uniqueId && m.uniqueId.toLowerCase() === cleanUid.toLowerCase()) ||
           m.name.toLowerCase() === cleanName.toLowerCase(),
       );
-      if (existingMarble) return true;
+      if (existingRoster) {
+        existingRoster.isHuman = true;
+        if (cleanUid && !existingRoster.uniqueId) existingRoster.uniqueId = cleanUid;
+        if (!existingMarble) {
+          let sx = rand(INNER_L + 40, INNER_R - 40);
+          let sy = -110;
+          if (state.raceState === 'racing' || state.raceState === 'paused') {
+            const leader = state.sortedMarbles[0];
+            sy = leader ? Math.max(40, leader.body.position.y - rand(90, 190)) : 40;
+          }
+          const m = spawnMarble(
+            existingRoster.name,
+            existingRoster.color,
+            sx,
+            sy,
+            existingRoster.skin || 'standard',
+            existingRoster.tier || 'viewer',
+            existingRoster.trailId || 'none',
+            existingRoster.finishId || 'classic',
+            existingRoster.uniqueId || cleanUid,
+          );
+          if (r3d.available) r3d.ensureMarbleMesh(m);
+          lastHudUpdate = 0;
+          updateHud();
+        }
+        return false; // already entered
+      }
+      if (existingMarble) return false;
       return handleTikTokEvent('join', { nickname: cleanName, uniqueId: cleanUid, isHuman: true });
     }
 
@@ -9712,11 +9744,15 @@
       const pal = PALETTES[state.activePaletteKey];
 
       if (type === 'chat') {
-        const senderNick = sanitizeNickname(data.nickname || data.displayName || data.username || '');
         const senderUid = String(data.uniqueId || '').trim().replace(/^@+/, '');
-        const msg = String(data.message || data.comment || data.text || '').trim();
+        const senderNick = sanitizeNickname(data.nickname || data.displayName || data.username || senderUid || '');
+        const msg = String(data.message || data.comment || data.content || data.text || '').trim();
+        let newlyJoined = false;
         if (senderNick) {
-          ensureChatterEntered(senderNick, senderUid);
+          newlyJoined = Boolean(ensureChatterEntered(senderNick, senderUid));
+        }
+        if (!data._fromLiveFeed && msg && typeof pushTikTokFeedItem === 'function') {
+          pushTikTokFeedItem(newlyJoined ? 'joined' : 'chat', senderNick || 'Chat', msg);
         }
         if (typeof tryHandleQuizAnswerFromText === 'function' && tryHandleQuizAnswerFromText(senderNick, senderUid, msg)) {
           return true;
@@ -9728,8 +9764,10 @@
       }
 
       if (type === 'join') {
-        const nickname = sanitizeNickname(data.nickname || data.displayName || data.username) || `Viewer ${randInt(100, 999)}`;
         const uniqueId = String(data.uniqueId || '').trim().replace(/^@+/, '');
+        const nickname =
+          sanitizeNickname(data.nickname || data.displayName || data.username || uniqueId) ||
+          `Viewer ${randInt(100, 999)}`;
         const isHuman = data.isHuman !== false;
         // Avoid duplicate marble if this viewer already joined
         const existing = state.marbles.find(
@@ -9747,11 +9785,37 @@
           if (data.skin && data.skin !== 'standard') {
             handleTikTokEvent('skin', { nickname: existing.name, uniqueId: existing.uniqueId, skin: data.skin });
           }
-          return true;
+          return false;
         }
         if (state.roster.length >= MAX_PLAYERS) {
-          showToast('Race full (100 / 100 players)');
-          return false;
+          // If the grid is full of bots, replace a bot slot so real live viewers can always join
+          let botIdx = -1;
+          if (isHuman) {
+            for (let i = state.roster.length - 1; i >= 0; i--) {
+              if (!state.roster[i].isHuman) {
+                botIdx = i;
+                break;
+              }
+            }
+          }
+          if (botIdx >= 0) {
+            const removedBot = state.roster.splice(botIdx, 1)[0];
+            const mIdx = state.marbles.findIndex(
+              (m) => m.name.toLowerCase() === removedBot.name.toLowerCase() && !m.uniqueId,
+            );
+            if (mIdx >= 0) {
+              const botMarble = state.marbles.splice(mIdx, 1)[0];
+              Composite.remove(engine.world, botMarble.body);
+              state.marbleByBodyId.delete(botMarble.body.id);
+              if (botMarble.mesh && r3d.marbleGroup) {
+                r3d.marbleGroup.remove(botMarble.mesh);
+                botMarble.mesh.material?.dispose?.();
+              }
+            }
+          } else {
+            showToast('Race full (100 / 100 live players)');
+            return false;
+          }
         }
         const skinKey = resolveSkinKey(data.skin || data.gift || data.tier || 'standard');
         const skinDef = MARBLE_SKINS[skinKey];
@@ -10513,7 +10577,8 @@
     }
 
     function shouldStreamTikTok() {
-      return (ttConnected || ttReconnecting) && ttActiveServerMode !== 'idle' && !document.hidden;
+      // Keep SSE connected even when tab is unfocused (e.g. OBS / TikTok LIVE Studio capture)
+      return (ttConnected || ttReconnecting) && ttActiveServerMode !== 'idle';
     }
 
     function openTikTokStream() {
@@ -10553,7 +10618,7 @@
           ttEventSource = null;
         }
         if (!shouldStreamTikTok()) return;
-        ttReconnectBackoffMs = Math.min(60_000, Math.max(5_000, (ttReconnectBackoffMs || 2_500) * 2));
+        ttReconnectBackoffMs = Math.min(30_000, Math.max(2_500, (ttReconnectBackoffMs || 1_500) * 2));
         if (!ttReconnectTimer) {
           ttReconnectTimer = setTimeout(() => {
             ttReconnectTimer = null;
@@ -10564,9 +10629,7 @@
     }
 
     document.addEventListener('visibilitychange', () => {
-      if (document.hidden) {
-        stopTikTokStream();
-      } else if (shouldStreamTikTok()) {
+      if (!document.hidden && shouldStreamTikTok() && !ttEventSource) {
         ttReconnectBackoffMs = 0;
         openTikTokStream();
       }
@@ -10604,7 +10667,7 @@
         empty.textContent = ttConnected
           ? ttActiveServerMode === 'relay'
             ? 'Webhook Relay active — POST TikFinity or EulerStream events to /api/tiktok/webhook.'
-            : 'Listening for TikTok viewer nicknames, chat commands, and gifts...'
+            : 'Listening for TikTok viewer nicknames, live chat messages, and gifts...'
           : 'Connect a TikTok LIVE handle, Webhook Relay, or Test Room to stream viewer nicknames into the race.';
         ttLiveFeed.appendChild(empty);
         return;
@@ -10614,26 +10677,34 @@
         row.className = 'tt-feed-row';
         const tag = document.createElement('span');
         tag.className = `tt-feed-tag ${entry.kind}`;
-        tag.textContent = entry.kind;
+        tag.textContent = entry.kind === 'joined' ? 'IN' : entry.kind;
+        const content = document.createElement('div');
+        content.className = 'tt-feed-content';
         const nick = document.createElement('span');
         nick.className = 'tt-feed-nick';
-        nick.textContent = entry.nickname;
+        nick.textContent = `${entry.nickname}:`;
         const msg = document.createElement('span');
         msg.className = 'tt-feed-msg';
         msg.textContent = entry.text;
-        row.append(tag, nick, msg);
+        content.append(nick, msg);
+        row.append(tag, content);
         ttLiveFeed.appendChild(row);
       }
     }
 
     function pushTikTokFeedItem(kind, nickname, text) {
       ttFeedEntries.unshift({ kind, nickname, text });
-      if (ttFeedEntries.length > 6) ttFeedEntries.length = 6;
+      if (ttFeedEntries.length > 30) ttFeedEntries.length = 30;
       renderTikTokFeed();
     }
 
     function applyTikTokStatus(status) {
       if (!status) return;
+      const serverSeq = Number(status.seq || 0);
+      if (serverSeq < ttLastSeq) {
+        ttLastSeq = 0;
+        ttSeenEvents.clear();
+      }
       ttConnected = Boolean(status.connected);
       ttReconnecting = Boolean(status.reconnecting);
       ttActiveServerMode = status.connectionMode || (ttConnected ? 'direct' : 'idle');
@@ -10682,7 +10753,9 @@
         const isRateLimit = Boolean(status.rateLimited) || /rate|429|sign server|cooling down/i.test(String(status.error));
         setTikTokError(status.error, isRateLimit);
       }
-      renderTikTokFeed();
+      if (!ttFeedEntries.length) {
+        renderTikTokFeed();
+      }
     }
 
     function mapDiamondsToSkin(diamonds, giftName = '') {
@@ -10706,20 +10779,20 @@
         if (firstKey) ttSeenEvents.delete(firstKey);
       }
 
-      const nickname = sanitizeNickname(ev.nickname || ev.displayName || ev.uniqueId || 'Viewer');
       const uniqueId = String(ev.uniqueId || '').trim().replace(/^@+/, '');
+      const nickname = sanitizeNickname(ev.nickname || ev.displayName || uniqueId || 'Viewer') || uniqueId || 'Viewer';
 
       if (ev.type === 'chat') {
-        const comment = String(ev.comment || '').trim();
+        const comment = String(ev.comment || ev.content || ev.text || ev.message || '').trim();
         if (!comment) return;
-        pushTikTokFeedItem('chat', nickname, comment);
         // Anyone who talks in chat is entered into the race automatically (no !join needed)
-        ensureChatterEntered(nickname, uniqueId);
+        const newlyJoined = Boolean(ensureChatterEntered(nickname, uniqueId));
+        pushTikTokFeedItem(newlyJoined ? 'joined' : 'chat', nickname, comment);
         if (typeof tryHandleQuizAnswerFromText === 'function' && tryHandleQuizAnswerFromText(nickname, uniqueId, comment)) {
           return;
         }
         if (comment.startsWith('!')) {
-          handleTikTokEvent('chat', { message: comment, nickname, uniqueId });
+          handleTikTokEvent('chat', { message: comment, nickname, uniqueId, _fromLiveFeed: true });
         }
       } else if (ev.type === 'gift') {
         const giftName = sanitizeNickname(ev.giftName || 'Gift') || 'Gift';
@@ -10732,7 +10805,7 @@
             m.name.toLowerCase() === nickname.toLowerCase(),
         );
         if (!alreadyIn) {
-          handleTikTokEvent('join', { nickname, uniqueId, skin });
+          handleTikTokEvent('join', { nickname, uniqueId, skin, isHuman: true });
         } else {
           handleTikTokEvent('gift', { nickname, uniqueId, target: nickname, skin });
         }
@@ -10766,6 +10839,7 @@
       ttConnectBtn.disabled = true;
       ttConnectBtn.textContent = isTest ? 'Starting...' : isRelay ? 'Starting...' : 'Connecting...';
       try {
+        stopTikTokStream();
         const { status, data } = await apiFetch('/api/tiktok/connect', {
           method: 'POST',
           body: JSON.stringify({
@@ -10776,6 +10850,8 @@
             mode: ttMode,
           }),
         });
+        // Replay any immediate initial events (e.g. Test Room starter message)
+        ttLastSeq = Math.max(0, Number(data?.seq || 0) - 5);
         applyTikTokStatus(data);
         if (!data.ok) {
           const isRateLimit = status === 429 || Boolean(data.rateLimited) || /rate|429|sign server|cooling down/i.test(String(data.error || ''));
@@ -11583,7 +11659,7 @@
             }
           }
           if (data.tiktok) {
-            ttLastSeq = Number(data.tiktok.seq || 0);
+            ttLastSeq = Math.max(0, Number(data.tiktok.seq || 0) - 12);
             applyTikTokStatus(data.tiktok);
           }
           if (data.quizInfo && typeof data.quizInfo.totalBankSize === 'number') {
