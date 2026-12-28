@@ -1,0 +1,6 @@
+{
+  "name": "Grand Cascade",
+  "description": "Interactive 2D/3D vertical marble run racing game for live streaming, supporting up to 100 simultaneous players with unified Matter.js physics and Three.js WebGL rendering.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
